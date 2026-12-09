@@ -67,7 +67,6 @@ include 'includes/header.php';
 <div class="container">
     <div class="page-head">
         <h1>Find a job</h1>
-        <p>Every job here comes from a company our admin has verified, and every job shows its salary range.</p>
     </div>
 
     <form class="filters" method="GET" action="jobs.php">

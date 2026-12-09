@@ -44,7 +44,7 @@ include 'includes/header.php';
 <div class="container">
     <div class="page-head">
         <h1>Salary insights</h1>
-        <p>What jobs on HireUp pay per month, by category. Every job here must publish its salary range, so these numbers come straight from <?= $totalJobs ?> open jobs. No guessing.</p>
+        <p>Monthly pay per category, from <?= $totalJobs ?> open jobs.</p>
     </div>
 
     <form class="filters" method="GET" action="salaries.php">
@@ -103,7 +103,7 @@ include 'includes/header.php';
                 </tbody>
             </table>
         </div>
-        <p class="hint" style="margin-top: 12px">Typical range = average of the lowest and highest pay posted in that category. Internship and freelance amounts are monthly allowances or usual monthly totals.</p>
+        <p class="hint" style="margin-top: 12px">Typical range: the average lowest and highest pay. Internship and freelance pay are monthly amounts.</p>
     <?php endif; ?>
 </div>
 

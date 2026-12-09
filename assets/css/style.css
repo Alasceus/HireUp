@@ -200,6 +200,7 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .hero-lead { font-size: 17px; color: var(--ink-2); max-width: 540px; }
 .search-bar { display: grid; grid-template-columns: minmax(0, 1fr) 180px auto; gap: 8px; margin: 24px 0 14px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
 .search-bar input, .search-bar select { border-color: transparent; background: #fff; }
+.page-head .search-bar { max-width: 760px; }
 .quick-links { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; }
 .quick-links a { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); background: #fff; }
 .quick-links a:hover { border-color: var(--brand); color: var(--brand); text-decoration: none; }

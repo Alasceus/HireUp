@@ -4,7 +4,7 @@
     <div class="container footer-inner">
         <div class="footer-about">
             <a href="index.php" class="brand">Hire<span>Up</span></a>
-            <p>Verified companies, visible salaries, employers who answer. Built for SDG 8: Decent Work and Economic Growth.</p>
+            <p>Verified jobs with visible salaries.</p>
         </div>
         <div class="footer-links">
             <a href="jobs.php">Find jobs</a>

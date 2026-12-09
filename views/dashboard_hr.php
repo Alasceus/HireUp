@@ -62,10 +62,10 @@ function job_state($job)
     </div>
 
     <?php if (!$company['is_verified']): ?>
-        <div class="alert alert-warn">Your jobs are hidden from job seekers until an admin verifies your company. You can still prepare them.</div>
+        <div class="alert alert-warn">Your jobs are hidden until an admin verifies your company.</div>
     <?php endif; ?>
     <?php if ($overdue > 0): ?>
-        <div class="alert alert-info"><?= $overdue ?> applicant<?= $overdue == 1 ? ' has' : 's have' ?> waited more than 7 days. Give them an answer, even a "no", to keep your response rate up.</div>
+        <div class="alert alert-info"><?= $overdue ?> applicant<?= $overdue == 1 ? ' has' : 's have' ?> waited more than 7 days for an answer.</div>
     <?php endif; ?>
 
     <div class="grid-4" style="margin-top: 16px">
@@ -81,7 +81,7 @@ function job_state($job)
     <section class="section">
         <div class="section-head"><h2>Your jobs</h2></div>
         <?php if (!$jobs): ?>
-            <div class="card empty"><h3>No jobs yet</h3><p>Post your first job to start receiving applicants.</p></div>
+            <div class="card empty"><h3>No jobs yet</h3><p>Post a job to start receiving applicants.</p></div>
         <?php else: ?>
             <div class="table-wrap">
                 <table>
@@ -106,7 +106,7 @@ function job_state($job)
     <?php if ($isOwner): ?>
         <section class="section card">
             <h3 class="card-title">Invite your HR team</h3>
-            <p class="muted small">Colleagues register as "Hire for a company" and enter this join code.</p>
+            <p class="muted small">Colleagues enter this code when they sign up as HR.</p>
             <p class="salary-big" style="letter-spacing: 0.12em"><?= e($company['join_code']) ?></p>
         </section>
     <?php endif; ?>

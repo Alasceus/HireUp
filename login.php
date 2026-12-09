@@ -33,9 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['role'] = $user['role'];
             $_SESSION['company_id'] = $user['company_id'];
 
-            // Remember me: cookie with the user ID, valid for 7 days
+            // Remember me: a random 64-character code, saved in the database and in a 7-day cookie
             if ($remember) {
-                setcookie('user_id', $user['user_id'], time() + (7 * 24 * 60 * 60));
+                $token = bin2hex(random_bytes(32));
+                $query = mysqli_prepare($conn, 'UPDATE users SET remember_token = ? WHERE user_id = ?');
+                mysqli_stmt_bind_param($query, 'si', $token, $user['user_id']);
+                mysqli_stmt_execute($query);
+                setcookie('remember', $token, time() + (7 * 24 * 60 * 60));
             }
 
             header('Location: dashboard.php');
@@ -52,7 +56,6 @@ include 'includes/header.php';
     <div class="auth">
         <div class="card">
             <h1>Log in to HireUp</h1>
-            <p class="muted">Job seekers, company HR and admins all log in here.</p>
 
             <?php if (isset($errors['login'])): ?>
                 <div class="alert alert-error"><?= e($errors['login']) ?></div>

@@ -56,7 +56,6 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
 <div class="container">
     <div class="page-head">
         <h1>Hi, <?= e(explode(' ', $name)[0]) ?></h1>
-        <p>Follow your applications and find your next opportunity.</p>
     </div>
 
     <div class="grid-4">
@@ -71,7 +70,7 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
         <?php if (!$applications): ?>
             <div class="card empty">
                 <h3>No applications yet</h3>
-                <p>Find a job you like and apply in one click. Your progress shows up here.</p>
+                <p>Jobs you apply to will show up here.</p>
                 <a href="jobs.php" class="btn btn-primary">Browse jobs</a>
             </div>
         <?php else: ?>
@@ -100,9 +99,9 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
             <?php if (!$forYou): ?>
                 <div class="card empty">
                     <p><?php if ($preference): ?>
-                        No new jobs match your saved preference right now.
+                        No new jobs match your preference.
                     <?php else: ?>
-                        Save your preferred category, job type, work mode or city and matching jobs will show up here.
+                        Set a job preference to see matching jobs here.
                     <?php endif; ?></p>
                 </div>
             <?php else: ?>
@@ -117,7 +116,7 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
         <aside class="card">
             <h3 class="card-title">Saved jobs</h3>
             <?php if (!$saved): ?>
-                <p class="muted small">Press "Save for later" on any job to keep it here.</p>
+                <p class="muted small">Saved jobs appear here.</p>
             <?php endif; ?>
             <?php foreach ($saved as $s): ?>
                 <div class="company-row">

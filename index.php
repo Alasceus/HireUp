@@ -39,30 +39,15 @@ $title = 'Verified jobs with visible salaries';
 include 'includes/header.php';
 ?>
 
+<?php if ($role === 'guest'): ?>
+<!-- Guests see the landing page; logged-in users get a plain search page -->
 <section class="hero">
     <div class="container hero-inner">
         <div>
             <h1>Jobs from <em>verified</em> companies, with the salary on every post.</h1>
             <p class="hero-lead">HireUp helps fresh graduates and job seekers in Indonesia find decent work: no fake listings, no hidden pay, and you can see which employers actually reply.</p>
 
-            <!-- Searching only reads data, so the form uses GET: the result page can be bookmarked and shared -->
-            <form class="search-bar" method="GET" action="jobs.php" role="search">
-                <input type="search" name="q" placeholder="Job title, skill or company" aria-label="Keyword">
-                <select name="city" aria-label="City">
-                    <option value="">All cities</option>
-                    <?php foreach ($cities as $c): ?>
-                        <option value="<?= e($c['city']) ?>"><?= e($c['city']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <button type="submit" class="btn btn-primary">Search jobs</button>
-            </form>
-
-            <div class="quick-links">
-                <a href="jobs.php?fresh=1">Fresh-grad friendly</a>
-                <a href="jobs.php?type=Internship">Internships</a>
-                <a href="jobs.php?mode=Remote">Remote</a>
-                <a href="jobs.php?disability=1">Disability friendly</a>
-            </div>
+            <?php include 'views/search_bar.php'; ?>
         </div>
 
         <div class="facts">
@@ -73,8 +58,17 @@ include 'includes/header.php';
         </div>
     </div>
 </section>
+<?php else: ?>
+<div class="container">
+    <div class="page-head">
+        <h1>Find your next job</h1>
+        <?php include 'views/search_bar.php'; ?>
+    </div>
+</div>
+<?php endif; ?>
 
 <div class="container">
+    <?php if ($role === 'guest'): ?>
     <section class="section grid-3">
         <div class="card promise">
             <h3>Verified before visible</h3>
@@ -92,6 +86,7 @@ include 'includes/header.php';
             <span class="sdg-tag">SDG target 8.8: fair treatment</span>
         </div>
     </section>
+    <?php endif; ?>
 
     <section class="section layout-side">
         <div>
@@ -108,7 +103,7 @@ include 'includes/header.php';
 
         <aside class="card">
             <h3 class="card-title">Companies that reply</h3>
-            <p class="muted small">Highest share of applicants answered within 14 days.</p>
+            <p class="muted small">Answered within 14 days.</p>
             <?php foreach ($responsive as $company): ?>
                 <div class="company-row">
                     <?= company_logo($company['company_id'], $company['name']) ?>
@@ -122,6 +117,7 @@ include 'includes/header.php';
         </aside>
     </section>
 
+    <?php if ($role === 'guest'): ?>
     <section class="sdg-band">
         <div>
             <h2>Built for SDG 8</h2>
@@ -133,6 +129,7 @@ include 'includes/header.php';
             <div><b>8.8 Safe and secure work:</b> verified companies, BPJS shown on every job, and a report button reviewed by our admin.</div>
         </div>
     </section>
+    <?php endif; ?>
 </div>
 
 <?php include 'includes/footer.php'; ?>

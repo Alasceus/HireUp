@@ -56,7 +56,7 @@ include 'includes/header.php';
     </div>
 <?php else: ?>
     <?php if (!$company['is_verified']): ?>
-        <div class="alert alert-warn">This company is waiting for admin verification. Its page and jobs are hidden from the public until then.</div>
+        <div class="alert alert-warn">Waiting for admin verification. Hidden from the public until then.</div>
     <?php endif; ?>
 
     <div class="page-head detail-head">
@@ -100,7 +100,7 @@ include 'includes/header.php';
             <div class="card">
                 <h3 class="card-title">Response record</h3>
                 <?php if ($resp['level'] === 'none'): ?>
-                    <p class="muted small">Not enough applications yet to judge how this company responds.</p>
+                    <p class="muted small">Not enough applications yet.</p>
                 <?php else: ?>
                     <div class="salary-big"><?= $stat['rate'] ?>%</div>
                     <div class="meter <?= $resp['level'] === 'good' ? '' : $resp['level'] ?>"><span style="width: <?= $stat['rate'] ?>%"></span></div>

@@ -83,7 +83,6 @@ include 'includes/header.php';
     <div class="auth auth-wide">
         <div class="card">
             <h1>Create your HireUp account</h1>
-            <p class="muted">Free for job seekers and for companies.</p>
 
             <?php if ($errors): ?>
                 <div class="alert alert-error">Please fix the fields marked below.</div>

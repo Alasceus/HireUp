@@ -202,7 +202,7 @@ include 'includes/header.php';
 
             <?php if ($role === 'seeker' && $job['is_visible']): ?>
                 <details class="card" <?= isset($errors['reason']) || isset($errors['details']) ? 'open' : '' ?>>
-                    <summary><strong>Report this job</strong> <span class="muted small">Asks for money, fake company, discriminatory requirement or misleading salary?</span></summary>
+                    <summary><strong>Report this job</strong></summary>
                     <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="form" style="margin-top: 14px">
                         <input type="hidden" name="action" value="report">
                         <div class="<?= isset($errors['reason']) ? 'has-error' : '' ?>">
@@ -227,21 +227,20 @@ include 'includes/header.php';
         </div>
 
         <aside class="stack">
+            <?php if ($role === 'guest' || $role === 'seeker'): ?>
             <div class="card">
                 <?php if ($role === 'guest'): ?>
-                    <h3 class="card-title">Interested in this job?</h3>
-                    <p class="muted small">Log in with a job seeker account to apply and track your application.</p>
                     <a href="login.php" class="btn btn-primary btn-block">Log in to apply</a>
                     <p class="small muted" style="margin: 10px 0 0; text-align: center">New here? <a href="register.php">Create an account</a></p>
 
                 <?php elseif ($role === 'seeker' && $application): ?>
                     <h3 class="card-title">You applied</h3>
-                    <p class="small muted">Sent <?= format_date($application['applied_at']) ?>. Current status:</p>
+                    <p class="small muted">Applied on <?= format_date($application['applied_at']) ?></p>
                     <p><span class="status status-<?= e($application['status']) ?>"><?= e($application['status']) ?></span></p>
                     <a href="dashboard.php" class="btn btn-ghost btn-block">Go to my dashboard</a>
 
                 <?php elseif ($role === 'seeker' && $job['is_visible']): ?>
-                    <h3 class="card-title">Apply for this job</h3>
+                    <h3 class="card-title">Apply</h3>
                     <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="form">
                         <input type="hidden" name="action" value="apply">
                         <div class="<?= isset($errors['cover_note']) ? 'has-error' : '' ?>">
@@ -253,9 +252,6 @@ include 'includes/header.php';
                         <button type="submit" class="btn btn-primary btn-block">Send application</button>
                     </form>
 
-                <?php else: ?>
-                    <h3 class="card-title">Applications</h3>
-                    <p class="muted small">Only job seeker accounts can apply to jobs.</p>
                 <?php endif; ?>
 
                 <?php if ($role === 'seeker' && $job['is_visible']): ?>
@@ -265,11 +261,12 @@ include 'includes/header.php';
                     </form>
                 <?php endif; ?>
             </div>
+            <?php endif; ?>
 
             <div class="card">
                 <h3 class="card-title">How this company responds</h3>
                 <?php if ($resp['level'] === 'none'): ?>
-                    <p class="muted small">Not enough applications yet to show a reply rate.</p>
+                    <p class="muted small">Not enough applications yet.</p>
                 <?php else: ?>
                     <div class="salary-big"><?= $stat['rate'] ?>%</div>
                     <div class="meter <?= $resp['level'] === 'good' ? '' : $resp['level'] ?>"><span style="width: <?= $stat['rate'] ?>%"></span></div>

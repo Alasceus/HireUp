@@ -35,7 +35,6 @@ $openReports = mysqli_fetch_all(mysqli_query($conn, "SELECT r.report_id, r.reaso
 <div class="container">
     <div class="page-head">
         <h1>SDG impact</h1>
-        <p>Live numbers from HireUp, grouped by the SDG 8 target they serve.</p>
     </div>
 
     <div class="grid-4">

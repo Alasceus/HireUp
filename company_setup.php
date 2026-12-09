@@ -85,13 +85,12 @@ include 'includes/header.php';
 <div class="container">
     <div class="page-head">
         <h1>Set up your company</h1>
-        <p>Create a new company page, or join your company's existing page with the code your company owner gives you.</p>
     </div>
 
     <div class="grid-2">
         <div class="card">
             <h2>Create a company</h2>
-            <p class="muted small">You become the owner. New companies are checked by an admin before their jobs appear in search.</p>
+            <p class="muted small">Your jobs stay hidden until an admin verifies the company.</p>
 
             <form method="POST" action="company_setup.php" class="form">
                 <input type="hidden" name="action" value="create">
@@ -129,7 +128,7 @@ include 'includes/header.php';
 
         <div class="card">
             <h2>Join your company</h2>
-            <p class="muted small">Your company already uses HireUp? Ask the owner for the 8-character join code on their Company page.</p>
+            <p class="muted small">Enter the 8-character code from your company owner.</p>
 
             <form method="POST" action="company_setup.php" class="form">
                 <input type="hidden" name="action" value="join">
