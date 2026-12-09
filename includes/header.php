@@ -7,7 +7,16 @@ $roleLabels = ['seeker' => 'Job seeker', 'hr' => 'Company HR', 'admin' => 'Admin
 
 // Top navigation links: [file, label], depending on the role
 $links = [['jobs.php', 'Find jobs'], ['salaries.php', 'Salary insights']];
-if ($role !== 'guest') {
+if ($role === 'seeker') {
+    $links[] = ['dashboard.php', 'Dashboard'];
+    $links[] = ['applications.php', 'Applications'];
+    $links[] = ['saved.php', 'Saved'];
+    $links[] = ['profile.php', 'Profile'];
+} elseif ($role === 'hr') {
+    $links[] = ['dashboard.php', 'Dashboard'];
+    $links[] = ['manage_jobs.php', 'Jobs'];
+    $links[] = ['company_edit.php', 'Company'];
+} elseif ($role === 'admin') {
     $links[] = ['dashboard.php', 'Dashboard'];
 }
 ?>

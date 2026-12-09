@@ -66,7 +66,7 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
     </div>
 
     <section class="section">
-        <div class="section-head"><h2>My applications</h2></div>
+        <div class="section-head"><h2>My applications</h2><a href="applications.php">Full timeline</a></div>
         <?php if (!$applications): ?>
             <div class="card empty">
                 <h3>No applications yet</h3>

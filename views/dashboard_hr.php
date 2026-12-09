@@ -79,7 +79,7 @@ function job_state($job)
     </div>
 
     <section class="section">
-        <div class="section-head"><h2>Your jobs</h2></div>
+        <div class="section-head"><h2>Your jobs</h2><a href="job_form.php" class="btn btn-primary btn-sm">Post a job</a></div>
         <?php if (!$jobs): ?>
             <div class="card empty"><h3>No jobs yet</h3><p>Post a job to start receiving applicants.</p></div>
         <?php else: ?>
@@ -90,7 +90,7 @@ function job_state($job)
                         <?php foreach ($jobs as $j): ?>
                             <?php $state = job_state($j); ?>
                             <tr>
-                                <td><a href="job.php?id=<?= $j['job_id'] ?>"><?= e($j['title']) ?></a><div class="small muted">Posted <?= time_ago($j['created_at']) ?></div></td>
+                                <td><a href="applicants.php?job_id=<?= $j['job_id'] ?>"><?= e($j['title']) ?></a><div class="small muted">Posted <?= time_ago($j['created_at']) ?></div></td>
                                 <td><span class="status <?= $state[1] ?>"><?= $state[0] ?></span></td>
                                 <td><?= format_date($j['deadline']) ?></td>
                                 <td class="num"><?= $j['applicants'] ?></td>
@@ -107,7 +107,7 @@ function job_state($job)
         <section class="section card">
             <h3 class="card-title">Invite your HR team</h3>
             <p class="muted small">Colleagues enter this code when they sign up as HR.</p>
-            <p class="salary-big" style="letter-spacing: 0.12em"><?= e($company['join_code']) ?></p>
+            <p class="salary-big code"><?= e($company['join_code']) ?></p>
         </section>
     <?php endif; ?>
 </div>
