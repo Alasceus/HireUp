@@ -18,6 +18,10 @@ if ($role === 'seeker') {
     $links[] = ['company_edit.php', 'Company'];
 } elseif ($role === 'admin') {
     $links[] = ['dashboard.php', 'Dashboard'];
+    $links[] = ['admin_companies.php', 'Companies'];
+    $links[] = ['admin_reports.php', 'Reports'];
+    $links[] = ['admin_users.php', 'Users'];
+    $links[] = ['admin_categories.php', 'Categories'];
 }
 ?>
 <!DOCTYPE html>

@@ -47,21 +47,21 @@ $openReports = mysqli_fetch_all(mysqli_query($conn, "SELECT r.report_id, r.reaso
     <div class="grid-3 section">
         <div class="card">
             <span class="chip chip-brand">Target 8.5 · Fair pay, work for all</span>
-            <dl class="key-facts" style="margin-top: 14px">
+            <dl class="key-facts mt-md">
                 <div><dt>Jobs showing salary</dt><dd class="salary-big"><?= $salaryShare ?>%</dd></div>
                 <div><dt>Disability friendly</dt><dd class="salary-big"><?= (int) $jobFacts['disability'] ?></dd></div>
             </dl>
         </div>
         <div class="card">
             <span class="chip chip-brand">Target 8.6 · Youth into work</span>
-            <dl class="key-facts" style="margin-top: 14px">
+            <dl class="key-facts mt-md">
                 <div><dt>Fresh-grad friendly</dt><dd class="salary-big"><?= (int) $jobFacts['fresh'] ?></dd></div>
                 <div><dt>Share of open jobs</dt><dd class="salary-big"><?= $freshShare ?>%</dd></div>
             </dl>
         </div>
         <div class="card">
             <span class="chip chip-brand">Target 8.8 · Safe, fair hiring</span>
-            <dl class="key-facts" style="margin-top: 14px">
+            <dl class="key-facts mt-md">
                 <div><dt>Jobs with BPJS</dt><dd class="salary-big"><?= $bpjsShare ?>%</dd></div>
                 <div><dt>Applicants answered</dt><dd class="salary-big"><?= $platformRate ?>%</dd></div>
                 <div><dt>Reports handled</dt><dd><?= (int) $reportFacts['handled'] ?></dd></div>
@@ -72,7 +72,7 @@ $openReports = mysqli_fetch_all(mysqli_query($conn, "SELECT r.report_id, r.reaso
 
     <section class="section grid-2">
         <div class="card">
-            <h3 class="card-title">Companies waiting for verification (<?= count($waitingCompanies) ?>)</h3>
+            <div class="section-head"><h3 class="card-title">Companies waiting for verification (<?= count($waitingCompanies) ?>)</h3><a href="admin_companies.php" class="small">Review</a></div>
             <?php if (!$waitingCompanies): ?><p class="muted small">Nothing waiting.</p><?php endif; ?>
             <?php foreach ($waitingCompanies as $c): ?>
                 <div class="company-row">
@@ -87,7 +87,7 @@ $openReports = mysqli_fetch_all(mysqli_query($conn, "SELECT r.report_id, r.reaso
         </div>
 
         <div class="card">
-            <h3 class="card-title">Open job reports (<?= count($openReports) ?>)</h3>
+            <div class="section-head"><h3 class="card-title">Open job reports (<?= count($openReports) ?>)</h3><a href="admin_reports.php" class="small">Review</a></div>
             <?php if (!$openReports): ?><p class="muted small">No open reports.</p><?php endif; ?>
             <?php foreach ($openReports as $r): ?>
                 <div class="company-row">

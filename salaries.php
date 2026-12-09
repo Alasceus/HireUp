@@ -103,7 +103,7 @@ include 'includes/header.php';
                 </tbody>
             </table>
         </div>
-        <p class="hint" style="margin-top: 12px">Typical range: the average lowest and highest pay. Internship and freelance pay are monthly amounts.</p>
+        <p class="hint mt-md">Typical range: the average lowest and highest pay. Internship and freelance pay are monthly amounts.</p>
     <?php endif; ?>
 </div>
 

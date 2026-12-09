@@ -175,7 +175,7 @@ include 'includes/header.php';
                 <button type="submit" class="btn btn-primary">Save preference</button>
             </form>
             <?php if ($preference): ?>
-                <form method="POST" action="saved.php" style="margin-top: 10px">
+                <form method="POST" action="saved.php" class="mt-sm">
                     <input type="hidden" name="action" value="clear_preference">
                     <button type="submit" class="btn-link small">Clear preference</button>
                 </form>

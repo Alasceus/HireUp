@@ -68,7 +68,7 @@ function job_state($job)
         <div class="alert alert-info"><?= $overdue ?> applicant<?= $overdue == 1 ? ' has' : 's have' ?> waited more than 7 days for an answer.</div>
     <?php endif; ?>
 
-    <div class="grid-4" style="margin-top: 16px">
+    <div class="grid-4 mt-md">
         <div class="stat"><div class="stat-value"><?= $openJobs ?></div><div class="stat-label">Open jobs</div></div>
         <div class="stat"><div class="stat-value"><?= $applicants ?></div><div class="stat-label">Applicants in total</div></div>
         <div class="stat"><div class="stat-value"><?= $waiting ?></div><div class="stat-label">Waiting for your answer</div></div>

@@ -136,7 +136,7 @@ include 'includes/header.php';
 
 <div class="container">
 <?php if (!$job): ?>
-    <div class="card empty" style="margin-top: 40px">
+    <div class="card empty mt-lg">
         <h3>This job is not available</h3>
         <p>It may have been closed, passed its deadline, or never existed.</p>
         <a href="jobs.php" class="btn btn-primary">Browse open jobs</a>
@@ -203,7 +203,7 @@ include 'includes/header.php';
             <?php if ($role === 'seeker' && $job['is_visible']): ?>
                 <details class="card" <?= isset($errors['reason']) || isset($errors['details']) ? 'open' : '' ?>>
                     <summary><strong>Report this job</strong></summary>
-                    <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="form" style="margin-top: 14px">
+                    <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="form mt-md">
                         <input type="hidden" name="action" value="report">
                         <div class="<?= isset($errors['reason']) ? 'has-error' : '' ?>">
                             <label for="reason">Reason</label>
@@ -231,7 +231,7 @@ include 'includes/header.php';
             <div class="card">
                 <?php if ($role === 'guest'): ?>
                     <a href="login.php" class="btn btn-primary btn-block">Log in to apply</a>
-                    <p class="small muted" style="margin: 10px 0 0; text-align: center">New here? <a href="register.php">Create an account</a></p>
+                    <p class="small muted mt-sm text-center">New here? <a href="register.php">Create an account</a></p>
 
                 <?php elseif ($role === 'seeker' && $application): ?>
                     <h3 class="card-title">You applied</h3>
@@ -248,14 +248,14 @@ include 'includes/header.php';
                             <textarea id="cover_note" name="cover_note" placeholder="Why you fit this role, in a few sentences."><?= old('cover_note') ?></textarea>
                             <?= field_error($errors, 'cover_note') ?>
                         </div>
-                        <p class="hint" style="margin-top: -8px">The company sees your HireUp profile and certificates.</p>
+                        <p class="hint hint-tight">The company sees your HireUp profile and certificates.</p>
                         <button type="submit" class="btn btn-primary btn-block">Send application</button>
                     </form>
 
                 <?php endif; ?>
 
                 <?php if ($role === 'seeker' && $job['is_visible']): ?>
-                    <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" style="margin-top: 10px">
+                    <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="mt-sm">
                         <input type="hidden" name="action" value="<?= $isSaved ? 'unsave' : 'save' ?>">
                         <button type="submit" class="btn btn-ghost btn-block"><?= $isSaved ? 'Saved (remove)' : 'Save for later' ?></button>
                     </form>

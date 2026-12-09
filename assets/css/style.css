@@ -323,3 +323,13 @@ a.chip:hover { text-decoration: none; background: var(--brand-soft); }
     .form-row-3, .form-row-4 { grid-template-columns: 1fr; }
     .row-actions { justify-content: flex-start; }
 }
+.inline-form { display: flex; gap: 8px; align-items: center; margin: 0; }
+.inline-form input { max-width: 280px; padding: 7px 10px; }
+.admin-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
+/* Small spacing helpers (instead of inline styles) */
+.mt-sm { margin-top: 10px; }
+.mt-md { margin-top: 14px; }
+.mt-lg { margin-top: 40px; }
+.text-center { text-align: center; }
+.hint-tight { margin-top: -8px; }
+.row-actions-left { justify-content: flex-start; }

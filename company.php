@@ -49,7 +49,7 @@ include 'includes/header.php';
 
 <div class="container">
 <?php if (!$company): ?>
-    <div class="card empty" style="margin-top: 40px">
+    <div class="card empty mt-lg">
         <h3>This company page is not available</h3>
         <p>It may not be verified yet, or it does not exist.</p>
         <a href="jobs.php" class="btn btn-primary">Browse open jobs</a>
