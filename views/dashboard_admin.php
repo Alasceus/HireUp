@@ -14,17 +14,16 @@ $companyFacts = mysqli_fetch_assoc(mysqli_query($conn, 'SELECT SUM(is_verified =
 $reportFacts = mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(status = 'open') AS open_reports, SUM(status <> 'open') AS handled FROM job_reports"));
 
 // Platform-wide response rate: all counted applications together
-$eligible = 0;
-$answered = 0;
-foreach (response_stats($conn) as $s) {
-    $eligible += $s['eligible'];
-    $answered += $s['answered'];
-}
-$platformRate = $eligible ? round($answered / $eligible * 100) : 0;
+$replyFacts = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) AS counted,
+        SUM(responded_at <= applied_at + INTERVAL 14 DAY) AS answered
+    FROM applications WHERE responded_at IS NOT NULL OR applied_at <= NOW() - INTERVAL 14 DAY"));
+$platformRate = $replyFacts['counted'] ? round($replyFacts['answered'] / $replyFacts['counted'] * 100) : 0;
 
-$share = function ($part) use ($jobFacts) {
-    return $jobFacts['open_jobs'] ? round($part / $jobFacts['open_jobs'] * 100) : 0;
-};
+// Share of open jobs, as a percentage
+$openJobs = $jobFacts['open_jobs'];
+$salaryShare = $openJobs ? round($jobFacts['with_salary'] / $openJobs * 100) : 0;
+$freshShare = $openJobs ? round($jobFacts['fresh'] / $openJobs * 100) : 0;
+$bpjsShare = $openJobs ? round($jobFacts['bpjs'] / $openJobs * 100) : 0;
 
 $waitingCompanies = mysqli_fetch_all(mysqli_query($conn, 'SELECT c.company_id, c.name, c.industry, c.city, c.created_at, u.name AS owner_name
     FROM companies c LEFT JOIN users u ON u.user_id = c.owner_id WHERE c.is_verified = 0 ORDER BY c.created_at'), MYSQLI_ASSOC);
@@ -50,7 +49,7 @@ $openReports = mysqli_fetch_all(mysqli_query($conn, "SELECT r.report_id, r.reaso
         <div class="card">
             <span class="chip chip-brand">Target 8.5 · Fair pay, work for all</span>
             <dl class="key-facts" style="margin-top: 14px">
-                <div><dt>Jobs showing salary</dt><dd class="salary-big"><?= $share($jobFacts['with_salary']) ?>%</dd></div>
+                <div><dt>Jobs showing salary</dt><dd class="salary-big"><?= $salaryShare ?>%</dd></div>
                 <div><dt>Disability friendly</dt><dd class="salary-big"><?= (int) $jobFacts['disability'] ?></dd></div>
             </dl>
         </div>
@@ -58,13 +57,13 @@ $openReports = mysqli_fetch_all(mysqli_query($conn, "SELECT r.report_id, r.reaso
             <span class="chip chip-brand">Target 8.6 · Youth into work</span>
             <dl class="key-facts" style="margin-top: 14px">
                 <div><dt>Fresh-grad friendly</dt><dd class="salary-big"><?= (int) $jobFacts['fresh'] ?></dd></div>
-                <div><dt>Share of open jobs</dt><dd class="salary-big"><?= $share($jobFacts['fresh']) ?>%</dd></div>
+                <div><dt>Share of open jobs</dt><dd class="salary-big"><?= $freshShare ?>%</dd></div>
             </dl>
         </div>
         <div class="card">
             <span class="chip chip-brand">Target 8.8 · Safe, fair hiring</span>
             <dl class="key-facts" style="margin-top: 14px">
-                <div><dt>Jobs with BPJS</dt><dd class="salary-big"><?= $share($jobFacts['bpjs']) ?>%</dd></div>
+                <div><dt>Jobs with BPJS</dt><dd class="salary-big"><?= $bpjsShare ?>%</dd></div>
                 <div><dt>Applicants answered</dt><dd class="salary-big"><?= $platformRate ?>%</dd></div>
                 <div><dt>Reports handled</dt><dd><?= (int) $reportFacts['handled'] ?></dd></div>
                 <div><dt>Reports open</dt><dd><?= (int) $reportFacts['open_reports'] ?></dd></div>

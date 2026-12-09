@@ -18,38 +18,27 @@ foreach ($applications as $a) {
     $counts[$a['status']]++;
 }
 
-// Jobs for you: open jobs matching ANY saved preference (inside one preference, every filled field must match)
+// Jobs for you: open jobs matching the seeker's saved preference (an empty field means "any")
 $query = mysqli_prepare($conn, 'SELECT category_id, job_type, work_mode, city FROM preferences WHERE user_id = ?');
 mysqli_stmt_bind_param($query, 'i', $userId);
 mysqli_stmt_execute($query);
-$preferences = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
+$preference = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
 
 $forYou = [];
-if ($preferences) {
-    $groups = [];
-    $types = '';
-    $params = [];
-    foreach ($preferences as $p) {
-        $parts = [];
-        foreach (['category_id' => 'i', 'job_type' => 's', 'work_mode' => 's', 'city' => 's'] as $column => $type) {
-            if ($p[$column] !== null) {
-                $parts[] = "j.$column = ?";
-                $types .= $type;
-                $params[] = $p[$column];
-            }
-        }
-        $groups[] = $parts ? '(' . implode(' AND ', $parts) . ')' : '1';
-    }
-    $types .= 'i';
-    $params[] = $userId;
-
+if ($preference) {
     $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city, j.salary_min, j.salary_max, j.is_fresh_grad,
             j.is_disability_friendly, j.has_bpjs, j.created_at, c.company_id, c.name AS company_name, c.is_verified
         FROM jobs j JOIN companies c ON c.company_id = j.company_id
-        WHERE " . VISIBLE_JOB . " AND (" . implode(' OR ', $groups) . ")
+        WHERE " . VISIBLE_JOB . "
+          AND (? IS NULL OR j.category_id = ?)
+          AND (? IS NULL OR j.job_type = ?)
+          AND (? IS NULL OR j.work_mode = ?)
+          AND (? IS NULL OR j.city = ?)
           AND j.job_id NOT IN (SELECT job_id FROM applications WHERE user_id = ?)
         ORDER BY j.created_at DESC LIMIT 4");
-    mysqli_stmt_bind_param($query, $types, ...$params);
+    mysqli_stmt_bind_param($query, 'iissssssi', $preference['category_id'], $preference['category_id'],
+        $preference['job_type'], $preference['job_type'], $preference['work_mode'], $preference['work_mode'],
+        $preference['city'], $preference['city'], $userId);
     mysqli_stmt_execute($query);
     $forYou = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
 }
@@ -110,7 +99,11 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
             <div class="section-head"><h2>Jobs for you</h2></div>
             <?php if (!$forYou): ?>
                 <div class="card empty">
-                    <p><?= $preferences ? 'No new jobs match your saved preferences right now.' : 'Save your preferred category, job type, work mode or city and matching jobs will show up here.' ?></p>
+                    <p><?php if ($preference): ?>
+                        No new jobs match your saved preference right now.
+                    <?php else: ?>
+                        Save your preferred category, job type, work mode or city and matching jobs will show up here.
+                    <?php endif; ?></p>
                 </div>
             <?php else: ?>
                 <div class="job-list">
@@ -132,7 +125,7 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
                     <div class="grow">
                         <a href="job.php?id=<?= $s['job_id'] ?>"><?= e($s['title']) ?></a>
                         <div class="small muted"><?= e($s['company_name']) ?></div>
-                        <div class="small"><?= $s['is_visible'] ? days_left($s['deadline']) : '<span class="pending">No longer open</span>' ?></div>
+                        <div class="small"><?php if ($s['is_visible']): ?><?= days_left($s['deadline']) ?><?php else: ?><span class="pending">No longer open</span><?php endif; ?></div>
                     </div>
                 </div>
             <?php endforeach; ?>

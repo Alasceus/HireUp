@@ -5,7 +5,7 @@ $query = mysqli_prepare($conn, 'SELECT * FROM companies WHERE company_id = ?');
 mysqli_stmt_bind_param($query, 'i', $companyId);
 mysqli_stmt_execute($query);
 $company = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
-$isOwner = (int) $company['owner_id'] === (int) $userId;
+$isOwner = $company['owner_id'] == $userId;
 
 // Every job of this company with its applicant counts
 $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.status, j.deadline, j.created_at,
@@ -35,7 +35,8 @@ mysqli_stmt_bind_param($query, 'i', $companyId);
 mysqli_stmt_execute($query);
 $overdue = mysqli_fetch_assoc(mysqli_stmt_get_result($query))['total'];
 
-$stat = response_stats($conn, $companyId)[$companyId] ?? null;
+$stats = response_stats($conn);
+$stat = $stats[$companyId] ?? null;
 $resp = response_label($stat);
 
 function job_state($job)
@@ -72,7 +73,7 @@ function job_state($job)
         <div class="stat"><div class="stat-value"><?= $applicants ?></div><div class="stat-label">Applicants in total</div></div>
         <div class="stat"><div class="stat-value"><?= $waiting ?></div><div class="stat-label">Waiting for your answer</div></div>
         <div class="stat">
-            <div class="stat-value"><?= $resp['level'] === 'none' ? '-' : $stat['rate'] . '%' ?></div>
+            <div class="stat-value"><?php if ($resp['level'] === 'none'): ?>-<?php else: ?><?= $stat['rate'] ?>%<?php endif; ?></div>
             <div class="stat-label">Response rate (14 days)</div>
         </div>
     </div>
@@ -87,13 +88,13 @@ function job_state($job)
                     <thead><tr><th>Job</th><th>Status</th><th>Deadline</th><th class="num">Applicants</th><th class="num">Waiting</th></tr></thead>
                     <tbody>
                         <?php foreach ($jobs as $j): ?>
-                            <?php [$label, $class] = job_state($j); ?>
+                            <?php $state = job_state($j); ?>
                             <tr>
                                 <td><a href="job.php?id=<?= $j['job_id'] ?>"><?= e($j['title']) ?></a><div class="small muted">Posted <?= time_ago($j['created_at']) ?></div></td>
-                                <td><span class="status <?= $class ?>"><?= $label ?></span></td>
+                                <td><span class="status <?= $state[1] ?>"><?= $state[0] ?></span></td>
                                 <td><?= format_date($j['deadline']) ?></td>
                                 <td class="num"><?= $j['applicants'] ?></td>
-                                <td class="num"><?= $j['waiting'] ? '<strong>' . $j['waiting'] . '</strong>' : '0' ?></td>
+                                <td class="num"><?= $j['waiting'] ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

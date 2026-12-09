@@ -1,13 +1,12 @@
 <?php
-include 'includes/guest_only.php';
+include_once 'includes/guest_only.php';
 
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    check_csrf();
-
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
+    $remember = isset($_POST['remember']);
 
     if ($email === '') {
         $errors['email'] = 'Email is required.';
@@ -18,25 +17,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['password'] = 'Password is required.';
     }
 
-    if (!$errors) {
-        $query = mysqli_prepare($conn, 'SELECT user_id, name, password FROM users WHERE email = ?');
+    if (empty($errors)) {
+        $query = mysqli_prepare($conn, 'SELECT user_id, name, password, role, company_id FROM users WHERE email = ?');
         mysqli_stmt_bind_param($query, 's', $email);
         mysqli_stmt_execute($query);
-        $found = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
+        $user = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
 
-        // Same message for "no such email" and "wrong password", so nobody can probe which emails exist
-        if (!$found || !password_verify($password, $found['password'])) {
+        // Same message for "no such email" and "wrong password", so nobody can guess which emails exist
+        if (!$user || !password_verify($password, $user['password'])) {
             $errors['login'] = 'Email or password is wrong.';
         } else {
             session_regenerate_id(true);
-            $_SESSION['user_id'] = $found['user_id'];
+            $_SESSION['user_id'] = $user['user_id'];
+            $_SESSION['name'] = $user['name'];
+            $_SESSION['role'] = $user['role'];
+            $_SESSION['company_id'] = $user['company_id'];
 
-            if (isset($_POST['remember'])) {
-                remember_me($conn, $found['user_id']);
+            // Remember me: cookie with the user ID, valid for 7 days
+            if ($remember) {
+                setcookie('user_id', $user['user_id'], time() + (7 * 24 * 60 * 60));
             }
 
-            flash('success', 'Welcome back, ' . $found['name'] . '.');
-            redirect('dashboard.php');
+            header('Location: dashboard.php');
+            exit;
         }
     }
 }
@@ -55,24 +58,21 @@ include 'includes/header.php';
                 <div class="alert alert-error"><?= e($errors['login']) ?></div>
             <?php endif; ?>
 
-            <form method="post" class="form" novalidate>
-                <?= csrf_field() ?>
-
+            <form method="POST" action="login.php" class="form">
                 <div class="<?= isset($errors['email']) ? 'has-error' : '' ?>">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" value="<?= old('email') ?>" autocomplete="email">
+                    <input type="text" id="email" name="email" value="<?= old('email') ?>">
                     <?= field_error($errors, 'email') ?>
                 </div>
 
                 <div class="<?= isset($errors['password']) ? 'has-error' : '' ?>">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" autocomplete="current-password">
+                    <input type="password" id="password" name="password">
                     <?= field_error($errors, 'password') ?>
                 </div>
 
                 <label class="check">
-                    <input type="checkbox" name="remember" value="1" <?= isset($_POST['remember']) ? 'checked' : '' ?>>
-                    Remember me for 7 days
+                    <input type="checkbox" name="remember"> Remember me for 7 days
                 </label>
 
                 <button type="submit" class="btn btn-primary btn-block">Log in</button>

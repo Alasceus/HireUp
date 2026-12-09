@@ -1,7 +1,7 @@
 <?php
-include 'includes/session.php';
+include_once 'includes/session.php';
 
-$id = (int) ($_GET['id'] ?? 0);
+$id = $_GET['id'] ?? 0;
 
 $query = mysqli_prepare($conn, 'SELECT c.*, (SELECT COUNT(*) FROM users u WHERE u.company_id = c.company_id) AS team_size
     FROM companies c WHERE c.company_id = ?');
@@ -10,13 +10,16 @@ mysqli_stmt_execute($query);
 $company = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
 
 // An unverified company page is private to its own HR team and to admins
-$isOwnTeam = $company && $role === 'hr' && (int) $companyId === (int) $company['company_id'];
-if ($company && !$company['is_verified'] && !$isOwnTeam && $role !== 'admin') {
-    $company = null;
+if ($company && !$company['is_verified']) {
+    $isOwnTeam = $role === 'hr' && $companyId == $company['company_id'];
+    if (!$isOwnTeam && $role !== 'admin') {
+        $company = null;
+    }
 }
 
 if ($company) {
-    $stat = response_stats($conn, $id)[$id] ?? null;
+    $stats = response_stats($conn);
+    $stat = $stats[$company['company_id']] ?? null;
     $resp = response_label($stat);
 
     $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city, j.salary_min, j.salary_max, j.is_fresh_grad,
@@ -32,9 +35,10 @@ if ($company) {
         WHERE j.company_id = ? GROUP BY a.status");
     mysqli_stmt_bind_param($query, 'i', $id);
     mysqli_stmt_execute($query);
-    $outcomes = array_column(mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC), 'total', 'status');
-
-    $stats = [$id => $stat];
+    $outcomes = ['Interview' => 0, 'Accepted' => 0];
+    foreach (mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC) as $row) {
+        $outcomes[$row['status']] = $row['total'];
+    }
 } else {
     http_response_code(404);
 }
@@ -103,7 +107,7 @@ include 'includes/header.php';
                     <p class="small muted">of applicants answered within 14 days.</p>
                     <dl class="key-facts">
                         <div><dt>Usual reply time</dt><dd><?= $stat['avg_days'] !== null ? '~' . max(1, round($stat['avg_days'])) . ' day(s)' : 'No replies yet' ?></dd></div>
-                        <div><dt>Applications counted</dt><dd><?= $stat['eligible'] ?></dd></div>
+                        <div><dt>Applications counted</dt><dd><?= $stat['counted'] ?></dd></div>
                     </dl>
                 <?php endif; ?>
             </div>
@@ -113,8 +117,8 @@ include 'includes/header.php';
                 <dl class="key-facts">
                     <div><dt>HR team</dt><dd><?= $company['team_size'] ?> member<?= $company['team_size'] == 1 ? '' : 's' ?></dd></div>
                     <div><dt>On HireUp since</dt><dd><?= date('M Y', strtotime($company['created_at'])) ?></dd></div>
-                    <div><dt>Interviews given</dt><dd><?= ($outcomes['Interview'] ?? 0) + ($outcomes['Accepted'] ?? 0) ?></dd></div>
-                    <div><dt>People hired</dt><dd><?= $outcomes['Accepted'] ?? 0 ?></dd></div>
+                    <div><dt>Interviews given</dt><dd><?= $outcomes['Interview'] + $outcomes['Accepted'] ?></dd></div>
+                    <div><dt>People hired</dt><dd><?= $outcomes['Accepted'] ?></dd></div>
                 </dl>
             </div>
         </aside>

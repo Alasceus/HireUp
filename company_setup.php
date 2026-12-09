@@ -1,17 +1,16 @@
 <?php
-include 'includes/hr_only.php';
+include_once 'includes/hr_only.php';
 
 // Already in a company: nothing to set up
 if ($companyId) {
-    redirect('dashboard.php');
+    header('Location: dashboard.php');
+    exit;
 }
 
 $errors = [];
 $action = $_POST['action'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    check_csrf();
-
     if ($action === 'create') {
         $companyName = trim($_POST['company_name'] ?? '');
         $industry = trim($_POST['industry'] ?? '');
@@ -35,18 +34,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['about'] = 'Tell applicants about the company in at least 30 characters.';
         }
 
-        if (!$errors) {
-            // Random 8-character join code without look-alike characters (0/O, 1/I)
-            $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            do {
-                $code = '';
-                for ($i = 0; $i < 8; $i++) {
-                    $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-                }
-                $query = mysqli_prepare($conn, 'SELECT company_id FROM companies WHERE join_code = ?');
-                mysqli_stmt_bind_param($query, 's', $code);
-                mysqli_stmt_execute($query);
-            } while (mysqli_fetch_assoc(mysqli_stmt_get_result($query)));
+        if (empty($errors)) {
+            // Random 8-character join code, e.g. "3F9A1C7B"
+            $code = strtoupper(substr(md5(uniqid()), 0, 8));
 
             $websiteValue = $website === '' ? null : $website;
             $query = mysqli_prepare($conn, 'INSERT INTO companies (owner_id, name, industry, city, website, about, join_code) VALUES (?, ?, ?, ?, ?, ?, ?)');
@@ -58,8 +48,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_stmt_bind_param($query, 'ii', $newCompany, $userId);
             mysqli_stmt_execute($query);
 
-            flash('success', 'Company created. An admin will verify it before your jobs become public.');
-            redirect('dashboard.php');
+            $_SESSION['company_id'] = $newCompany;
+            header('Location: dashboard.php?msg=company_created');
+            exit;
         }
     } elseif ($action === 'join') {
         $code = strtoupper(trim($_POST['join_code'] ?? ''));
@@ -79,8 +70,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 mysqli_stmt_bind_param($query, 'ii', $company['company_id'], $userId);
                 mysqli_stmt_execute($query);
 
-                flash('success', 'You joined ' . $company['name'] . '.');
-                redirect('dashboard.php');
+                $_SESSION['company_id'] = $company['company_id'];
+                header('Location: dashboard.php?msg=company_joined');
+                exit;
             }
         }
     }
@@ -101,8 +93,7 @@ include 'includes/header.php';
             <h2>Create a company</h2>
             <p class="muted small">You become the owner. New companies are checked by an admin before their jobs appear in search.</p>
 
-            <form method="post" class="form" novalidate>
-                <?= csrf_field() ?>
+            <form method="POST" action="company_setup.php" class="form">
                 <input type="hidden" name="action" value="create">
 
                 <div class="<?= isset($errors['company_name']) ? 'has-error' : '' ?>">
@@ -140,8 +131,7 @@ include 'includes/header.php';
             <h2>Join your company</h2>
             <p class="muted small">Your company already uses HireUp? Ask the owner for the 8-character join code on their Company page.</p>
 
-            <form method="post" class="form" novalidate>
-                <?= csrf_field() ?>
+            <form method="POST" action="company_setup.php" class="form">
                 <input type="hidden" name="action" value="join">
 
                 <div class="<?= isset($errors['join_code']) ? 'has-error' : '' ?>">

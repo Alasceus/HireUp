@@ -1,5 +1,5 @@
 <?php
-include 'includes/session.php';
+include_once 'includes/session.php';
 
 // The columns every job card needs (shared by the queries below)
 $jobColumns = 'j.job_id, j.title, j.job_type, j.work_mode, j.city, j.salary_min, j.salary_max, j.is_fresh_grad,
@@ -19,21 +19,18 @@ $latestJobs = mysqli_fetch_all(mysqli_query($conn, "SELECT $jobColumns
     FROM jobs j JOIN companies c ON c.company_id = j.company_id
     WHERE " . VISIBLE_JOB . " ORDER BY j.created_at DESC LIMIT 6"), MYSQLI_ASSOC);
 
-// Most responsive verified companies (enough data, best reply rate, then fastest)
+// Companies that reply most: share of counted applications answered within 14 days (at least 3 counted)
+$responsive = mysqli_fetch_all(mysqli_query($conn, "SELECT c.company_id, c.name, c.industry, c.city,
+        ROUND(SUM(a.responded_at <= a.applied_at + INTERVAL 14 DAY) / COUNT(*) * 100) AS rate
+    FROM applications a
+    JOIN jobs j ON j.job_id = a.job_id
+    JOIN companies c ON c.company_id = j.company_id
+    WHERE c.is_verified = 1 AND (a.responded_at IS NOT NULL OR a.applied_at <= NOW() - INTERVAL 14 DAY)
+    GROUP BY c.company_id
+    HAVING COUNT(*) >= 3
+    ORDER BY rate DESC
+    LIMIT 5"), MYSQLI_ASSOC);
 $stats = response_stats($conn);
-$verifiedCompanies = mysqli_fetch_all(mysqli_query($conn, 'SELECT company_id, name, industry, city FROM companies WHERE is_verified = 1'), MYSQLI_ASSOC);
-$responsive = [];
-foreach ($verifiedCompanies as $company) {
-    $stat = $stats[$company['company_id']] ?? null;
-    if ($stat && $stat['eligible'] >= 3) {
-        $company['stat'] = $stat;
-        $responsive[] = $company;
-    }
-}
-usort($responsive, function ($a, $b) {
-    return [$b['stat']['rate'], $a['stat']['avg_days']] <=> [$a['stat']['rate'], $b['stat']['avg_days']];
-});
-$responsive = array_slice($responsive, 0, 5);
 
 $cities = mysqli_fetch_all(mysqli_query($conn, "SELECT DISTINCT j.city FROM jobs j JOIN companies c ON c.company_id = j.company_id
     WHERE " . VISIBLE_JOB . " ORDER BY j.city"), MYSQLI_ASSOC);
@@ -49,7 +46,7 @@ include 'includes/header.php';
             <p class="hero-lead">HireUp helps fresh graduates and job seekers in Indonesia find decent work: no fake listings, no hidden pay, and you can see which employers actually reply.</p>
 
             <!-- Searching only reads data, so the form uses GET: the result page can be bookmarked and shared -->
-            <form class="search-bar" method="get" action="jobs.php" role="search">
+            <form class="search-bar" method="GET" action="jobs.php" role="search">
                 <input type="search" name="q" placeholder="Job title, skill or company" aria-label="Keyword">
                 <select name="city" aria-label="City">
                     <option value="">All cities</option>
@@ -119,7 +116,7 @@ include 'includes/header.php';
                         <a href="company.php?id=<?= $company['company_id'] ?>"><?= e($company['name']) ?></a>
                         <div class="small muted"><?= e($company['industry']) ?> · <?= e($company['city']) ?></div>
                     </div>
-                    <span class="response response-good"><?= $company['stat']['rate'] ?>%</span>
+                    <span class="response response-good"><?= $company['rate'] ?>%</span>
                 </div>
             <?php endforeach; ?>
         </aside>

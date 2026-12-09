@@ -1,19 +1,17 @@
 <?php
-include 'includes/guest_only.php';
+include_once 'includes/guest_only.php';
 
 $errors = [];
 $accountType = $_POST['role'] ?? ($_GET['role'] ?? 'seeker');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    check_csrf();
-
     $fullName = trim($_POST['name'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $phone = trim($_POST['phone'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm = $_POST['confirm'] ?? '';
 
-    // Validation (all in PHP, so it can't be skipped by editing the page)
+    // Validation, all done in PHP
     if (!in_array($accountType, ['seeker', 'hr'])) {
         $errors['role'] = 'Choose how you will use HireUp.';
     }
@@ -46,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['confirm'] = 'The two passwords do not match.';
     }
 
-    if (!$errors) {
+    if (empty($errors)) {
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $query = mysqli_prepare($conn, 'INSERT INTO users (name, email, password, phone, role) VALUES (?, ?, ?, ?, ?)');
         mysqli_stmt_bind_param($query, 'sssss', $fullName, $email, $hash, $phone, $accountType);
@@ -60,16 +58,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_stmt_execute($query);
         }
 
-        // Log the new user in straight away (fresh session id against session fixation)
+        // Log the new user in straight away
         session_regenerate_id(true);
         $_SESSION['user_id'] = $newId;
+        $_SESSION['name'] = $fullName;
+        $_SESSION['role'] = $accountType;
+        $_SESSION['company_id'] = null;
 
+        // HR accounts first create or join a company
         if ($accountType === 'hr') {
-            flash('success', 'Account created. Now create your company, or join one with a code from your team.');
-            redirect('company_setup.php');
+            header('Location: company_setup.php');
+        } else {
+            header('Location: dashboard.php?msg=registered');
         }
-        flash('success', 'Welcome to HireUp, ' . $fullName . '! Start by browsing jobs.');
-        redirect('dashboard.php');
+        exit;
     }
 }
 
@@ -87,8 +89,7 @@ include 'includes/header.php';
                 <div class="alert alert-error">Please fix the fields marked below.</div>
             <?php endif; ?>
 
-            <form method="post" class="form" novalidate>
-                <?= csrf_field() ?>
+            <form method="POST" action="register.php" class="form">
 
                 <div>
                     <span class="label">I want to</span>

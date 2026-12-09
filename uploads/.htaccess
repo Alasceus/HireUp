@@ -1,2 +1,0 @@
-# Nobody opens uploaded files directly; certificate.php checks permission first and then sends the file
-Require all denied

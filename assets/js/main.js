@@ -1,12 +1,11 @@
-// Small UX helpers only. Every rule that matters is checked again in PHP.
+// Small UX helpers only. Every rule is checked again in PHP.
 
 // Mobile menu: the Menu button shows or hides the navigation
 const navToggle = document.querySelector('.nav-toggle');
 const siteNav = document.querySelector('.site-nav');
-if (navToggle && siteNav) {
+if (navToggle) {
     navToggle.addEventListener('click', function () {
-        const open = siteNav.classList.toggle('open');
-        navToggle.setAttribute('aria-expanded', open);
+        siteNav.classList.toggle('open');
     });
 }
 

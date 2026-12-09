@@ -1,11 +1,21 @@
 <?php
-include 'includes/login_required.php';
+include_once 'includes/login_required.php';
 
-// One address for every role; each role gets its own view
+// HR without a company must set one up first
 if ($role === 'hr' && !$companyId) {
-    redirect('company_setup.php');
+    header('Location: company_setup.php');
+    exit;
 }
 
+// Success message after a redirect (?msg=...)
+$messages = [
+    'registered' => 'Welcome to HireUp! Start by browsing jobs.',
+    'company_created' => 'Company created. An admin will verify it before your jobs become public.',
+    'company_joined' => 'You joined the company.',
+];
+$success = $messages[$_GET['msg'] ?? ''] ?? '';
+
+// One address for every role; each role gets its own view
 $title = 'Dashboard';
 include 'includes/header.php';
 

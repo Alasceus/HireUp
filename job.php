@@ -1,10 +1,9 @@
 <?php
-include 'includes/session.php';
+include_once 'includes/session.php';
 
-$jobId = (int) ($_GET['id'] ?? 0);
+$jobId = $_GET['id'] ?? 0;
 
-$query = mysqli_prepare($conn, "SELECT j.*, c.name AS company_name, c.is_verified, c.city AS company_city, c.industry,
-        cat.name AS category_name, u.name AS posted_by_name,
+$query = mysqli_prepare($conn, "SELECT j.*, c.name AS company_name, c.is_verified, cat.name AS category_name, u.name AS posted_by_name,
         (c.is_verified = 1 AND j.status = 'open' AND j.deadline >= CURDATE()) AS is_visible
     FROM jobs j
     JOIN companies c ON c.company_id = j.company_id
@@ -16,82 +15,75 @@ mysqli_stmt_execute($query);
 $job = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
 
 // Hidden jobs (closed, expired, unverified company) are only shown to that company's HR and to admins
-$isOwnTeam = $job && $role === 'hr' && (int) $companyId === (int) $job['company_id'];
-if ($job && !$job['is_visible'] && !$isOwnTeam && $role !== 'admin') {
-    $job = null;
+if ($job && !$job['is_visible']) {
+    $isOwnTeam = $role === 'hr' && $companyId == $job['company_id'];
+    if (!$isOwnTeam && $role !== 'admin') {
+        $job = null;
+    }
 }
 
 // What this seeker already did with this job
 $application = null;
 $isSaved = false;
 if ($job && $role === 'seeker') {
-    $query = mysqli_prepare($conn, 'SELECT application_id, status, applied_at FROM applications WHERE job_id = ? AND user_id = ?');
+    $query = mysqli_prepare($conn, 'SELECT status, applied_at FROM applications WHERE job_id = ? AND user_id = ?');
     mysqli_stmt_bind_param($query, 'ii', $jobId, $userId);
     mysqli_stmt_execute($query);
     $application = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
 
-    $query = mysqli_prepare($conn, 'SELECT 1 FROM saved_jobs WHERE job_id = ? AND user_id = ?');
+    $query = mysqli_prepare($conn, 'SELECT job_id FROM saved_jobs WHERE job_id = ? AND user_id = ?');
     mysqli_stmt_bind_param($query, 'ii', $jobId, $userId);
     mysqli_stmt_execute($query);
-    $isSaved = (bool) mysqli_fetch_assoc(mysqli_stmt_get_result($query));
+    $isSaved = mysqli_fetch_assoc(mysqli_stmt_get_result($query)) !== null;
 }
 
-// ---------- Seeker actions: apply, save/unsave, report (all POST, all re-checked here) ----------
+// ---------- Seeker actions: apply, save, unsave, report (POST) ----------
 $errors = [];
 $reasons = ['Asks for money', 'Fake company', 'Discriminatory requirement', 'Misleading salary', 'Other'];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    check_csrf();
+// Only a logged-in job seeker on an open job may do these
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $role === 'seeker' && $job && $job['is_visible']) {
     $action = $_POST['action'] ?? '';
 
-    if ($role !== 'seeker') {
-        flash('error', 'Only job seeker accounts can do that.');
-        redirect($role === 'guest' ? 'login.php' : 'job.php?id=' . $jobId);
-    }
-    if (!$job || !$job['is_visible']) {
-        flash('error', 'This job is no longer open.');
-        redirect('jobs.php');
-    }
-
-    if ($action === 'apply') {
+    if ($action === 'apply' && !$application) {
         $cover = trim($_POST['cover_note'] ?? '');
-        if ($application) {
-            flash('info', 'You already applied to this job.');
-            redirect('job.php?id=' . $jobId);
-        }
         if (strlen($cover) > 1000) {
             $errors['cover_note'] = 'Keep your note under 1000 characters.';
         }
 
-        if (!$errors) {
-            $coverValue = $cover === '' ? null : $cover;
+        if (empty($errors)) {
             $query = mysqli_prepare($conn, 'INSERT INTO applications (job_id, user_id, cover_note) VALUES (?, ?, ?)');
-            mysqli_stmt_bind_param($query, 'iis', $jobId, $userId, $coverValue);
+            mysqli_stmt_bind_param($query, 'iis', $jobId, $userId, $cover);
             mysqli_stmt_execute($query);
             $newApp = mysqli_insert_id($conn);
 
-            // First line of the timeline
+            // First line of the application's timeline
             $query = mysqli_prepare($conn, "INSERT INTO application_logs (application_id, status, note, changed_by) VALUES (?, 'Submitted', 'Application sent.', ?)");
             mysqli_stmt_bind_param($query, 'ii', $newApp, $userId);
             mysqli_stmt_execute($query);
 
-            flash('success', 'Application sent to ' . $job['company_name'] . '. You can follow its status on your dashboard.');
-            redirect('job.php?id=' . $jobId);
+            header('Location: job.php?id=' . $job['job_id'] . '&msg=applied');
+            exit;
         }
-    } elseif ($action === 'save') {
-        // INSERT IGNORE: saving twice does nothing instead of failing
-        $query = mysqli_prepare($conn, 'INSERT IGNORE INTO saved_jobs (user_id, job_id) VALUES (?, ?)');
+    }
+
+    if ($action === 'save' && !$isSaved) {
+        $query = mysqli_prepare($conn, 'INSERT INTO saved_jobs (user_id, job_id) VALUES (?, ?)');
         mysqli_stmt_bind_param($query, 'ii', $userId, $jobId);
         mysqli_stmt_execute($query);
-        flash('success', 'Job saved.');
-        redirect('job.php?id=' . $jobId);
-    } elseif ($action === 'unsave') {
+        header('Location: job.php?id=' . $job['job_id'] . '&msg=saved');
+        exit;
+    }
+
+    if ($action === 'unsave') {
         $query = mysqli_prepare($conn, 'DELETE FROM saved_jobs WHERE user_id = ? AND job_id = ?');
         mysqli_stmt_bind_param($query, 'ii', $userId, $jobId);
         mysqli_stmt_execute($query);
-        flash('info', 'Job removed from your saved list.');
-        redirect('job.php?id=' . $jobId);
-    } elseif ($action === 'report') {
+        header('Location: job.php?id=' . $job['job_id'] . '&msg=unsaved');
+        exit;
+    }
+
+    if ($action === 'report') {
         $reason = $_POST['reason'] ?? '';
         $details = trim($_POST['details'] ?? '');
 
@@ -101,30 +93,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (strlen($details) < 20 || strlen($details) > 1000) {
             $errors['details'] = 'Describe what happened in 20 to 1000 characters.';
         }
-        // One open report per person per job is enough for the admin
-        $query = mysqli_prepare($conn, "SELECT 1 FROM job_reports WHERE job_id = ? AND user_id = ? AND status = 'open'");
-        mysqli_stmt_bind_param($query, 'ii', $jobId, $userId);
-        mysqli_stmt_execute($query);
-        if (mysqli_fetch_assoc(mysqli_stmt_get_result($query))) {
-            $errors['reason'] = 'You already reported this job. Our admin is reviewing it.';
-        }
 
-        if (!$errors) {
+        if (empty($errors)) {
             $query = mysqli_prepare($conn, 'INSERT INTO job_reports (job_id, user_id, reason, details) VALUES (?, ?, ?, ?)');
             mysqli_stmt_bind_param($query, 'iiss', $jobId, $userId, $reason, $details);
             mysqli_stmt_execute($query);
-            flash('success', 'Thank you. Our admin will review this report.');
-            redirect('job.php?id=' . $jobId);
+            header('Location: job.php?id=' . $job['job_id'] . '&msg=reported');
+            exit;
         }
     }
 }
 
-if ($job) {
-    $stat = response_stats($conn, $job['company_id'])[$job['company_id']] ?? null;
-    $resp = response_label($stat);
-    $requirements = array_filter(array_map('trim', explode("\n", $job['requirements'])));
+// Success message after a redirect (?msg=...)
+$messages = [
+    'applied' => 'Application sent. You can follow its status on your dashboard.',
+    'saved' => 'Job saved.',
+    'unsaved' => 'Job removed from your saved list.',
+    'reported' => 'Thank you. Our admin will review this report.',
+];
+$success = $messages[$_GET['msg'] ?? ''] ?? '';
 
-    // Similar open jobs: same category, other jobs
+if ($job) {
+    $stats = response_stats($conn);
+    $stat = $stats[$job['company_id']] ?? null;
+    $resp = response_label($stat);
+    $requirements = explode("\n", $job['requirements']);
+
+    // Similar open jobs: same category, not this job
     $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.salary_min, j.salary_max, j.city, c.company_id, c.name AS company_name
         FROM jobs j JOIN companies c ON c.company_id = j.company_id
         WHERE " . VISIBLE_JOB . " AND j.category_id = ? AND j.job_id <> ? ORDER BY j.created_at DESC LIMIT 3");
@@ -150,7 +145,13 @@ include 'includes/header.php';
     <?php if (!$job['is_visible']): ?>
         <div class="alert alert-warn">
             Only your team and admins can see this job right now:
-            <?= !$job['is_verified'] ? 'the company is not verified yet.' : ($job['status'] !== 'open' ? 'it is ' . e($job['status']) . '.' : 'its deadline has passed.') ?>
+            <?php if (!$job['is_verified']): ?>
+                the company is not verified yet.
+            <?php elseif ($job['status'] !== 'open'): ?>
+                it is <?= e($job['status']) ?>.
+            <?php else: ?>
+                its deadline has passed.
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 
@@ -202,8 +203,7 @@ include 'includes/header.php';
             <?php if ($role === 'seeker' && $job['is_visible']): ?>
                 <details class="card" <?= isset($errors['reason']) || isset($errors['details']) ? 'open' : '' ?>>
                     <summary><strong>Report this job</strong> <span class="muted small">Asks for money, fake company, discriminatory requirement or misleading salary?</span></summary>
-                    <form method="post" class="form" style="margin-top: 14px" novalidate>
-                        <?= csrf_field() ?>
+                    <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="form" style="margin-top: 14px">
                         <input type="hidden" name="action" value="report">
                         <div class="<?= isset($errors['reason']) ? 'has-error' : '' ?>">
                             <label for="reason">Reason</label>
@@ -242,8 +242,7 @@ include 'includes/header.php';
 
                 <?php elseif ($role === 'seeker' && $job['is_visible']): ?>
                     <h3 class="card-title">Apply for this job</h3>
-                    <form method="post" class="form" novalidate>
-                        <?= csrf_field() ?>
+                    <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="form">
                         <input type="hidden" name="action" value="apply">
                         <div class="<?= isset($errors['cover_note']) ? 'has-error' : '' ?>">
                             <label for="cover_note">Short note to the company <span class="muted">(optional)</span></label>
@@ -260,8 +259,7 @@ include 'includes/header.php';
                 <?php endif; ?>
 
                 <?php if ($role === 'seeker' && $job['is_visible']): ?>
-                    <form method="post" style="margin-top: 10px">
-                        <?= csrf_field() ?>
+                    <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" style="margin-top: 10px">
                         <input type="hidden" name="action" value="<?= $isSaved ? 'unsave' : 'save' ?>">
                         <button type="submit" class="btn btn-ghost btn-block"><?= $isSaved ? 'Saved (remove)' : 'Save for later' ?></button>
                     </form>
@@ -275,7 +273,10 @@ include 'includes/header.php';
                 <?php else: ?>
                     <div class="salary-big"><?= $stat['rate'] ?>%</div>
                     <div class="meter <?= $resp['level'] === 'good' ? '' : $resp['level'] ?>"><span style="width: <?= $stat['rate'] ?>%"></span></div>
-                    <p class="small muted">of applicants got an answer within 14 days<?= $stat['avg_days'] !== null ? ', usually after about ' . max(1, round($stat['avg_days'])) . ' day(s)' : '' ?>. Based on <?= $stat['eligible'] ?> applications.</p>
+                    <p class="small muted">
+                        of applicants got an answer within 14 days<?php if ($stat['avg_days'] !== null): ?>, usually after about <?= max(1, round($stat['avg_days'])) ?> day(s)<?php endif; ?>.
+                        Based on <?= $stat['counted'] ?> applications.
+                    </p>
                 <?php endif; ?>
                 <a href="company.php?id=<?= $job['company_id'] ?>" class="small">About <?= e($job['company_name']) ?></a>
             </div>

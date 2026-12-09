@@ -1,19 +1,14 @@
 <?php
-include 'includes/session.php';
+include_once 'includes/session.php';
 
-// Logging out changes state, so only a POST (from the button in the top bar) is accepted
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('index.php');
-}
-check_csrf();
-
-// Forget the remember-me token (database + cookie), then end the session
-forget_me($conn, $userId);
+// Empty the session and remove its cookie
 $_SESSION = [];
-session_destroy();
-setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => '/']);
+setcookie(session_name(), '', time() - 3600, '/');
 
-// Start a clean session only to carry the goodbye message
-session_start();
-flash('info', 'You have been logged out.');
-redirect('index.php');
+// Remove the "remember me" cookie
+setcookie('user_id', '', time() - 3600);
+
+session_destroy();
+
+header('Location: index.php');
+exit;

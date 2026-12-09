@@ -3,5 +3,6 @@
 include_once __DIR__ . '/session.php';
 
 if ($role !== 'guest') {
-    redirect('dashboard.php');
+    header('Location: dashboard.php');
+    exit;
 }

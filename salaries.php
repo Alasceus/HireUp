@@ -1,24 +1,9 @@
 <?php
-include 'includes/session.php';
+include_once 'includes/session.php';
 
-// Optional filters (GET): city and job type
-$city = trim($_GET['city'] ?? '');
+// Optional filters (GET): city and job type; an empty filter matches every job
+$city = $_GET['city'] ?? '';
 $type = $_GET['type'] ?? '';
-
-$where = [VISIBLE_JOB];
-$types = '';
-$params = [];
-if ($city !== '') {
-    $where[] = 'j.city = ?';
-    $types .= 's';
-    $params[] = $city;
-}
-if (in_array($type, JOB_TYPES)) {
-    $where[] = 'j.job_type = ?';
-    $types .= 's';
-    $params[] = $type;
-}
-$whereSql = implode(' AND ', $where);
 
 // Average range per category, calculated from every open job (possible because salary is required)
 $query = mysqli_prepare($conn, "SELECT cat.category_id, cat.name, COUNT(*) AS jobs,
@@ -27,12 +12,12 @@ $query = mysqli_prepare($conn, "SELECT cat.category_id, cat.name, COUNT(*) AS jo
     FROM jobs j
     JOIN companies c ON c.company_id = j.company_id
     JOIN categories cat ON cat.category_id = j.category_id
-    WHERE $whereSql
+    WHERE " . VISIBLE_JOB . "
+      AND (? = '' OR j.city = ?)
+      AND (? = '' OR j.job_type = ?)
     GROUP BY cat.category_id
     ORDER BY avg_max DESC");
-if ($params) {
-    mysqli_stmt_bind_param($query, $types, ...$params);
-}
+mysqli_stmt_bind_param($query, 'ssss', $city, $city, $type, $type);
 mysqli_stmt_execute($query);
 $rows = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
 
@@ -62,7 +47,7 @@ include 'includes/header.php';
         <p>What jobs on HireUp pay per month, by category. Every job here must publish its salary range, so these numbers come straight from <?= $totalJobs ?> open jobs. No guessing.</p>
     </div>
 
-    <form class="filters" method="get" action="salaries.php">
+    <form class="filters" method="GET" action="salaries.php">
         <div class="filters-more">
             <select name="city" aria-label="City">
                 <option value="">All cities</option>
@@ -72,7 +57,7 @@ include 'includes/header.php';
             </select>
             <select name="type" aria-label="Job type">
                 <option value="">All job types</option>
-                <?php foreach (JOB_TYPES as $t): ?>
+                <?php foreach ($jobTypes as $t): ?>
                     <option value="<?= $t ?>" <?= $type === $t ? 'selected' : '' ?>><?= $t ?></option>
                 <?php endforeach; ?>
             </select>
@@ -103,7 +88,7 @@ include 'includes/header.php';
                 <tbody>
                     <?php foreach ($rows as $row): ?>
                         <tr>
-                            <td><a href="jobs.php?category=<?= $row['category_id'] ?><?= $city !== '' ? '&city=' . urlencode($city) : '' ?>"><?= e($row['name']) ?></a></td>
+                            <td><a href="jobs.php?category=<?= $row['category_id'] ?>"><?= e($row['name']) ?></a></td>
                             <td class="num"><?= $row['jobs'] ?></td>
                             <!-- averages rounded to the nearest Rp 100.000 so they read like real salary talk -->
                             <td class="num"><strong><?= format_salary(round($row['avg_min'], -5), round($row['avg_max'], -5)) ?></strong></td>
