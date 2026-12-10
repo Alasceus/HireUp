@@ -1492,6 +1492,7 @@ details summary {
     .form-row-4,
     .choice-group,
     .facts,
+    .key-facts,
     .filters-main {
         grid-template-columns: 1fr;
     }
