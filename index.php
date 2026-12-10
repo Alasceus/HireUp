@@ -29,7 +29,7 @@ $responsive = mysqli_fetch_all(mysqli_query($conn, "SELECT c.company_id, c.name,
     WHERE c.is_verified = 1 AND (a.responded_at IS NOT NULL OR a.applied_at <= NOW() - INTERVAL 14 DAY)
     GROUP BY c.company_id
     HAVING COUNT(*) >= 3
-    ORDER BY rate DESC
+    ORDER BY rate DESC, c.name
     LIMIT 5"), MYSQLI_ASSOC);
 $stats = response_stats($conn);
 
