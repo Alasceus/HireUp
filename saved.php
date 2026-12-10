@@ -51,10 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_stmt_bind_param($query, 'i', $userId);
             mysqli_stmt_execute($query);
             if (mysqli_fetch_assoc(mysqli_stmt_get_result($query))) {
-                $query = mysqli_prepare($conn, 'UPDATE preferences SET category_id = ?, job_type = ?, work_mode = ?, city = ? WHERE user_id = ?');
+                $query = mysqli_prepare($conn, 'UPDATE preferences SET category_id = ?, job_type = ?, work_mode = ?, city = ?
+                    WHERE user_id = ?');
                 mysqli_stmt_bind_param($query, 'isssi', $categoryValue, $typeValue, $modeValue, $cityValue, $userId);
             } else {
-                $query = mysqli_prepare($conn, 'INSERT INTO preferences (category_id, job_type, work_mode, city, user_id) VALUES (?, ?, ?, ?, ?)');
+                $query = mysqli_prepare($conn, 'INSERT INTO preferences (category_id, job_type, work_mode, city, user_id)
+                    VALUES (?, ?, ?, ?, ?)');
                 mysqli_stmt_bind_param($query, 'isssi', $categoryValue, $typeValue, $modeValue, $cityValue, $userId);
             }
             mysqli_stmt_execute($query);
@@ -72,8 +74,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city, j.salary_min, j.salary_max, j.is_fresh_grad,
-        j.is_disability_friendly, j.has_bpjs, j.created_at, j.deadline, c.company_id, c.name AS company_name, c.is_verified,
+$query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city,
+        j.salary_min, j.salary_max, j.is_fresh_grad, j.is_disability_friendly, j.has_bpjs, j.created_at, j.deadline,
+        c.company_id, c.name AS company_name, c.is_verified,
         (c.is_verified = 1 AND j.status = 'open' AND j.deadline >= CURDATE()) AS is_visible
     FROM saved_jobs s
     JOIN jobs j ON j.job_id = s.job_id
@@ -120,7 +123,11 @@ include 'includes/header.php';
                     <div>
                         <?php include 'views/job_card.php'; ?>
                         <div class="saved-actions">
-                            <span class="small <?= $job['is_visible'] ? 'muted' : 'pending' ?>"><?= $job['is_visible'] ? days_left($job['deadline']) : 'No longer open' ?></span>
+                            <?php if ($job['is_visible']): ?>
+                                <span class="small muted"><?= days_left($job['deadline']) ?></span>
+                            <?php else: ?>
+                                <span class="small pending">No longer open</span>
+                            <?php endif; ?>
                             <form method="POST" action="saved.php">
                                 <input type="hidden" name="action" value="unsave">
                                 <input type="hidden" name="job_id" value="<?= $job['job_id'] ?>">
@@ -142,7 +149,9 @@ include 'includes/header.php';
                     <select id="category_id" name="category_id">
                         <option value="">Any</option>
                         <?php foreach ($categories as $c): ?>
-                            <option value="<?= $c['category_id'] ?>" <?= ($form['category_id'] ?? '') == $c['category_id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
+                            <option value="<?= $c['category_id'] ?>" <?= ($form['category_id'] ?? '') == $c['category_id'] ? 'selected' : '' ?>>
+                                <?= e($c['name']) ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                     <?= field_error($errors, 'category_id') ?>
@@ -152,7 +161,9 @@ include 'includes/header.php';
                     <select id="job_type" name="job_type">
                         <option value="">Any</option>
                         <?php foreach ($jobTypes as $t): ?>
-                            <option value="<?= $t ?>" <?= ($form['job_type'] ?? '') === $t ? 'selected' : '' ?>><?= $t ?></option>
+                            <option value="<?= $t ?>" <?= ($form['job_type'] ?? '') === $t ? 'selected' : '' ?>>
+                                <?= $t ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                     <?= field_error($errors, 'job_type') ?>
@@ -162,7 +173,9 @@ include 'includes/header.php';
                     <select id="work_mode" name="work_mode">
                         <option value="">Any</option>
                         <?php foreach ($workModes as $m): ?>
-                            <option value="<?= $m ?>" <?= ($form['work_mode'] ?? '') === $m ? 'selected' : '' ?>><?= $m ?></option>
+                            <option value="<?= $m ?>" <?= ($form['work_mode'] ?? '') === $m ? 'selected' : '' ?>>
+                                <?= $m ?>
+                            </option>
                         <?php endforeach; ?>
                     </select>
                     <?= field_error($errors, 'work_mode') ?>

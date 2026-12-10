@@ -99,7 +99,8 @@ include 'includes/header.php';
                     <?php foreach ($categories as $cat): ?>
                         <tr>
                             <td>
-                                <form method="POST" action="admin_categories.php" class="inline-form <?= isset($errors['rename_' . $cat['category_id']]) ? 'has-error' : '' ?>">
+                                <?php $renameError = isset($errors['rename_' . $cat['category_id']]); ?>
+                                <form method="POST" action="admin_categories.php" class="inline-form <?= $renameError ? 'has-error' : '' ?>">
                                     <input type="hidden" name="action" value="rename">
                                     <input type="hidden" name="category_id" value="<?= $cat['category_id'] ?>">
                                     <input type="text" name="name" value="<?= e($cat['name']) ?>" aria-label="Category name">

@@ -54,7 +54,11 @@ function job_state($job)
         <div>
             <h1><?= e($company['name']) ?></h1>
             <div class="job-company">
-                <?php if ($company['is_verified']): ?><span class="verified">Verified company</span><?php else: ?><span class="pending">Waiting for admin verification</span><?php endif; ?>
+                <?php if ($company['is_verified']): ?>
+                    <span class="verified">Verified company</span>
+                <?php else: ?>
+                    <span class="pending">Waiting for admin verification</span>
+                <?php endif; ?>
                 <span>You are <?= $isOwner ? 'the owner' : 'an HR member' ?></span>
                 <a href="company.php?id=<?= $company['company_id'] ?>">View public page</a>
             </div>
@@ -65,32 +69,54 @@ function job_state($job)
         <div class="alert alert-warn">Your jobs are hidden until an admin verifies your company.</div>
     <?php endif; ?>
     <?php if ($overdue > 0): ?>
-        <div class="alert alert-info"><?= $overdue ?> applicant<?= $overdue == 1 ? ' has' : 's have' ?> waited more than 7 days for an answer.</div>
+        <div class="alert alert-info">
+            <?= $overdue ?> applicant<?= $overdue == 1 ? ' has' : 's have' ?> waited more than 7 days for an answer.
+        </div>
     <?php endif; ?>
 
     <div class="grid-4 mt-md">
         <div class="stat"><div class="stat-value"><?= $openJobs ?></div><div class="stat-label">Open jobs</div></div>
-        <div class="stat"><div class="stat-value"><?= $applicants ?></div><div class="stat-label">Applicants in total</div></div>
-        <div class="stat"><div class="stat-value"><?= $waiting ?></div><div class="stat-label">Waiting for your answer</div></div>
         <div class="stat">
-            <div class="stat-value"><?php if ($resp['level'] === 'none'): ?>-<?php else: ?><?= $stat['rate'] ?>%<?php endif; ?></div>
+            <div class="stat-value"><?= $applicants ?></div>
+            <div class="stat-label">Applicants in total</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value"><?= $waiting ?></div>
+            <div class="stat-label">Waiting for your answer</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value"><?= $resp['level'] === 'none' ? 'New' : $stat['rate'] . '%' ?></div>
             <div class="stat-label">Response rate (14 days)</div>
         </div>
     </div>
 
     <section class="section">
-        <div class="section-head"><h2>Your jobs</h2><a href="job_form.php" class="btn btn-primary btn-sm">Post a job</a></div>
+        <div class="section-head">
+            <h2>Your jobs</h2>
+            <a href="job_form.php" class="btn btn-primary btn-sm">Post a job</a>
+        </div>
         <?php if (!$jobs): ?>
             <div class="card empty"><h3>No jobs yet</h3><p>Post a job to start receiving applicants.</p></div>
         <?php else: ?>
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Job</th><th>Status</th><th>Deadline</th><th class="num">Applicants</th><th class="num">Waiting</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th>Job</th>
+                            <th>Status</th>
+                            <th>Deadline</th>
+                            <th class="num">Applicants</th>
+                            <th class="num">Waiting</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         <?php foreach ($jobs as $j): ?>
                             <?php $state = job_state($j); ?>
                             <tr>
-                                <td><a href="applicants.php?job_id=<?= $j['job_id'] ?>"><?= e($j['title']) ?></a><div class="small muted">Posted <?= time_ago($j['created_at']) ?></div></td>
+                                <td>
+                                    <a href="applicants.php?job_id=<?= $j['job_id'] ?>"><?= e($j['title']) ?></a>
+                                    <div class="small muted">Posted <?= time_ago($j['created_at']) ?></div>
+                                </td>
                                 <td><span class="status <?= $state[1] ?>"><?= $state[0] ?></span></td>
                                 <td><?= format_date($j['deadline']) ?></td>
                                 <td class="num"><?= $j['applicants'] ?></td>

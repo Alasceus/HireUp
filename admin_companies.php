@@ -29,7 +29,8 @@ $query = mysqli_prepare($conn, "SELECT c.company_id, c.name, c.industry, c.city,
         u.name AS owner_name, u.email AS owner_email,
         (SELECT COUNT(*) FROM users m WHERE m.company_id = c.company_id) AS team_size,
         (SELECT COUNT(*) FROM jobs j WHERE j.company_id = c.company_id) AS jobs,
-        (SELECT COUNT(*) FROM job_reports r JOIN jobs j ON j.job_id = r.job_id WHERE j.company_id = c.company_id AND r.status = 'open') AS open_reports
+        (SELECT COUNT(*) FROM job_reports r JOIN jobs j ON j.job_id = r.job_id
+        WHERE j.company_id = c.company_id AND r.status = 'open') AS open_reports
     FROM companies c LEFT JOIN users u ON u.user_id = c.owner_id
     WHERE (? = '' OR c.is_verified = ?)
     ORDER BY c.created_at DESC");
@@ -68,22 +69,33 @@ include 'includes/header.php';
                     <?= company_logo($c['company_id'], $c['name']) ?>
                     <div class="grow">
                         <h3><a href="company.php?id=<?= $c['company_id'] ?>"><?= e($c['name']) ?></a></h3>
-                        <div class="muted small"><?= e($c['industry']) ?> · <?= e($c['city']) ?> · joined <?= format_date($c['created_at']) ?></div>
+                        <div class="muted small">
+                            <?= e($c['industry']) ?>, <?= e($c['city']) ?>. Joined <?= format_date($c['created_at']) ?>
+                        </div>
                     </div>
-                    <?php if ($c['is_verified']): ?><span class="verified">Verified</span><?php else: ?><span class="pending">Waiting</span><?php endif; ?>
+                    <?php if ($c['is_verified']): ?>
+                        <span class="verified">Verified</span>
+                    <?php else: ?>
+                        <span class="pending">Waiting</span>
+                    <?php endif; ?>
                 </div>
                 <p class="small mt-md"><?= e($c['about']) ?></p>
                 <div class="admin-facts small muted">
                     <span>Owner: <?= e($c['owner_name']) ?> (<?= e($c['owner_email']) ?>)</span>
                     <span>Website: <?= $c['website'] ? e($c['website']) : 'none' ?></span>
-                    <span><?= $c['team_size'] ?> HR · <?= $c['jobs'] ?> jobs</span>
-                    <?php if ($c['open_reports'] > 0): ?><span class="pending"><?= $c['open_reports'] ?> open report(s)</span><?php endif; ?>
+                    <span><?= $c['team_size'] ?> HR, <?= $c['jobs'] ?> jobs</span>
+                    <?php if ($c['open_reports'] > 0): ?>
+                        <span class="pending"><?= $c['open_reports'] ?> open report(s)</span>
+                    <?php endif; ?>
                 </div>
-                <form method="POST" action="admin_companies.php" <?= $c['is_verified'] ? 'data-confirm="Remove verification? Its jobs will be hidden."' : '' ?>>
+                <form method="POST" action="admin_companies.php"
+                    <?= $c['is_verified'] ? 'data-confirm="Remove verification? Its jobs will be hidden."' : '' ?>>
                     <input type="hidden" name="company_id" value="<?= $c['company_id'] ?>">
                     <input type="hidden" name="show" value="<?= $show ?>">
                     <?php if ($c['is_verified']): ?>
-                        <button type="submit" name="action" value="unverify" class="btn btn-danger btn-sm">Remove verification</button>
+                        <button type="submit" name="action" value="unverify" class="btn btn-danger btn-sm">
+                            Remove verification
+                        </button>
                     <?php else: ?>
                         <button type="submit" name="action" value="verify" class="btn btn-primary btn-sm">Verify</button>
                     <?php endif; ?>

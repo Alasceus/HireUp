@@ -76,18 +76,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $noteValue = $disability ? $note : null;
         if ($job) {
-            $query = mysqli_prepare($conn, 'UPDATE jobs SET category_id = ?, title = ?, description = ?, requirements = ?, job_type = ?, work_mode = ?, city = ?,
-                salary_min = ?, salary_max = ?, is_fresh_grad = ?, is_disability_friendly = ?, accommodation_note = ?, has_bpjs = ?, deadline = ?
+            $query = mysqli_prepare($conn, 'UPDATE jobs
+                SET category_id = ?, title = ?, description = ?, requirements = ?,
+                    job_type = ?, work_mode = ?, city = ?, salary_min = ?, salary_max = ?,
+                    is_fresh_grad = ?, is_disability_friendly = ?, accommodation_note = ?,
+                    has_bpjs = ?, deadline = ?
                 WHERE job_id = ? AND company_id = ?');
-            mysqli_stmt_bind_param($query, 'issssssiiiisisii', $category, $jobTitle, $description, $requirements, $type, $mode, $city,
+            mysqli_stmt_bind_param($query, 'issssssiiiisisii',
+                $category, $jobTitle, $description, $requirements, $type, $mode, $city,
                 $salaryMin, $salaryMax, $freshGrad, $disability, $noteValue, $bpjs, $deadline, $job['job_id'], $companyId);
             mysqli_stmt_execute($query);
             header('Location: manage_jobs.php?msg=updated');
         } else {
-            $query = mysqli_prepare($conn, 'INSERT INTO jobs (company_id, category_id, posted_by, title, description, requirements, job_type, work_mode, city,
-                salary_min, salary_max, is_fresh_grad, is_disability_friendly, accommodation_note, has_bpjs, deadline)
+            $query = mysqli_prepare($conn, 'INSERT INTO jobs
+                (company_id, category_id, posted_by, title, description, requirements, job_type, work_mode,
+                city, salary_min, salary_max, is_fresh_grad, is_disability_friendly, accommodation_note,
+                has_bpjs, deadline)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-            mysqli_stmt_bind_param($query, 'iiissssssiiiisis', $companyId, $category, $userId, $jobTitle, $description, $requirements, $type, $mode, $city,
+            mysqli_stmt_bind_param($query, 'iiissssssiiiisis',
+                $companyId, $category, $userId, $jobTitle, $description, $requirements, $type, $mode, $city,
                 $salaryMin, $salaryMax, $freshGrad, $disability, $noteValue, $bpjs, $deadline);
             mysqli_stmt_execute($query);
             header('Location: manage_jobs.php?msg=created');
@@ -131,7 +138,9 @@ include 'includes/header.php';
                 <select id="category_id" name="category_id">
                     <option value="">Choose</option>
                     <?php foreach ($categories as $c): ?>
-                        <option value="<?= $c['category_id'] ?>" <?= ($form['category_id'] ?? '') == $c['category_id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
+                        <option value="<?= $c['category_id'] ?>" <?= ($form['category_id'] ?? '') == $c['category_id'] ? 'selected' : '' ?>>
+                            <?= e($c['name']) ?>
+                        </option>
                     <?php endforeach; ?>
                 </select>
                 <?= field_error($errors, 'category_id') ?>
@@ -141,7 +150,9 @@ include 'includes/header.php';
                 <select id="job_type" name="job_type">
                     <option value="">Choose</option>
                     <?php foreach ($jobTypes as $t): ?>
-                        <option value="<?= $t ?>" <?= ($form['job_type'] ?? '') === $t ? 'selected' : '' ?>><?= $t ?></option>
+                        <option value="<?= $t ?>" <?= ($form['job_type'] ?? '') === $t ? 'selected' : '' ?>>
+                            <?= $t ?>
+                        </option>
                     <?php endforeach; ?>
                 </select>
                 <?= field_error($errors, 'job_type') ?>
@@ -151,7 +162,9 @@ include 'includes/header.php';
                 <select id="work_mode" name="work_mode">
                     <option value="">Choose</option>
                     <?php foreach ($workModes as $m): ?>
-                        <option value="<?= $m ?>" <?= ($form['work_mode'] ?? '') === $m ? 'selected' : '' ?>><?= $m ?></option>
+                        <option value="<?= $m ?>" <?= ($form['work_mode'] ?? '') === $m ? 'selected' : '' ?>>
+                            <?= $m ?>
+                        </option>
                     <?php endforeach; ?>
                 </select>
                 <?= field_error($errors, 'work_mode') ?>
@@ -166,12 +179,14 @@ include 'includes/header.php';
         <div class="form-row form-row-3">
             <div class="<?= isset($errors['salary_min']) ? 'has-error' : '' ?>">
                 <label for="salary_min">Lowest salary per month (Rp)</label>
-                <input type="text" id="salary_min" name="salary_min" value="<?= e($form['salary_min'] ?? '') ?>" placeholder="5000000">
+                <input type="text" id="salary_min" name="salary_min" value="<?= e($form['salary_min'] ?? '') ?>"
+                    placeholder="5000000">
                 <?= field_error($errors, 'salary_min') ?>
             </div>
             <div class="<?= isset($errors['salary_max']) ? 'has-error' : '' ?>">
                 <label for="salary_max">Highest salary per month (Rp)</label>
-                <input type="text" id="salary_max" name="salary_max" value="<?= e($form['salary_max'] ?? '') ?>" placeholder="7000000">
+                <input type="text" id="salary_max" name="salary_max" value="<?= e($form['salary_max'] ?? '') ?>"
+                    placeholder="7000000">
                 <?= field_error($errors, 'salary_max') ?>
             </div>
             <div class="<?= isset($errors['deadline']) ? 'has-error' : '' ?>">
@@ -194,14 +209,24 @@ include 'includes/header.php';
         </div>
 
         <div class="checks">
-            <label class="check"><input type="checkbox" name="has_bpjs" value="1" <?= !empty($form['has_bpjs']) ? 'checked' : '' ?>> BPJS included</label>
-            <label class="check"><input type="checkbox" name="is_fresh_grad" value="1" <?= !empty($form['is_fresh_grad']) ? 'checked' : '' ?>> Fresh graduates welcome</label>
-            <label class="check"><input type="checkbox" name="is_disability_friendly" value="1" <?= !empty($form['is_disability_friendly']) ? 'checked' : '' ?>> Disability friendly</label>
+            <label class="check">
+                <input type="checkbox" name="has_bpjs" value="1" <?= !empty($form['has_bpjs']) ? 'checked' : '' ?>>
+                BPJS included
+            </label>
+            <label class="check">
+                <input type="checkbox" name="is_fresh_grad" value="1" <?= !empty($form['is_fresh_grad']) ? 'checked' : '' ?>>
+                Fresh graduates welcome
+            </label>
+            <label class="check">
+                <input type="checkbox" name="is_disability_friendly" value="1" <?= !empty($form['is_disability_friendly']) ? 'checked' : '' ?>>
+                Disability friendly
+            </label>
         </div>
 
         <div class="<?= isset($errors['accommodation_note']) ? 'has-error' : '' ?>">
             <label for="accommodation_note">Accommodation <span class="muted">(required if disability friendly)</span></label>
-            <input type="text" id="accommodation_note" name="accommodation_note" value="<?= e($form['accommodation_note'] ?? '') ?>" placeholder="Wheelchair-accessible office, flexible breaks">
+            <input type="text" id="accommodation_note" name="accommodation_note" value="<?= e($form['accommodation_note'] ?? '') ?>"
+                placeholder="Wheelchair-accessible office, flexible breaks">
             <?= field_error($errors, 'accommodation_note') ?>
         </div>
 

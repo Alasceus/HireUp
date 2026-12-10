@@ -37,7 +37,8 @@ include 'includes/header.php';
         <div class="chips">
             <a href="applicants.php?job_id=<?= $job['job_id'] ?>" class="chip <?= $filter === '' ? 'chip-brand' : '' ?>">All</a>
             <?php foreach ($statuses as $s): ?>
-                <a href="applicants.php?job_id=<?= $job['job_id'] ?>&status=<?= $s ?>" class="chip <?= $filter === $s ? 'chip-brand' : '' ?>"><?= $s ?></a>
+                <a href="applicants.php?job_id=<?= $job['job_id'] ?>&status=<?= $s ?>"
+                    class="chip <?= $filter === $s ? 'chip-brand' : '' ?>"><?= $s ?></a>
             <?php endforeach; ?>
         </div>
     </div>
@@ -60,7 +61,9 @@ include 'includes/header.php';
                                 <?php endif; ?>
                             </td>
                             <td><span class="status status-<?= e($a['status']) ?>"><?= e($a['status']) ?></span></td>
-                            <td class="row-actions"><a href="applicant.php?id=<?= $a['application_id'] ?>" class="btn btn-ghost btn-sm">Open</a></td>
+                            <td class="row-actions">
+                                <a href="applicant.php?id=<?= $a['application_id'] ?>" class="btn btn-ghost btn-sm">Open</a>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

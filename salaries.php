@@ -52,7 +52,9 @@ include 'includes/header.php';
             <select name="city" aria-label="City">
                 <option value="">All cities</option>
                 <?php foreach ($cities as $c): ?>
-                    <option value="<?= e($c['city']) ?>" <?= $city === $c['city'] ? 'selected' : '' ?>><?= e($c['city']) ?></option>
+                    <option value="<?= e($c['city']) ?>" <?= $city === $c['city'] ? 'selected' : '' ?>>
+                        <?= e($c['city']) ?>
+                    </option>
                 <?php endforeach; ?>
             </select>
             <select name="type" aria-label="Job type">
@@ -91,10 +93,16 @@ include 'includes/header.php';
                             <td><a href="jobs.php?category=<?= $row['category_id'] ?>"><?= e($row['name']) ?></a></td>
                             <td class="num"><?= $row['jobs'] ?></td>
                             <!-- averages rounded to the nearest Rp 100.000 so they read like real salary talk -->
-                            <td class="num"><strong><?= format_salary(round($row['avg_min'], -5), round($row['avg_max'], -5)) ?></strong></td>
+                            <td class="num">
+                                <strong><?= format_salary(round($row['avg_min'], -5), round($row['avg_max'], -5)) ?></strong>
+                            </td>
                             <td class="range-cell">
                                 <div class="range-track" title="Average lowest to average highest salary">
-                                    <span class="range-fill" style="left: <?= percent($row['avg_min'], $scale) ?>%; width: <?= percent($row['avg_max'] - $row['avg_min'], $scale) ?>%"></span>
+                                    <?php
+                                    $left = percent($row['avg_min'], $scale);
+                                    $width = percent($row['avg_max'] - $row['avg_min'], $scale);
+                                    ?>
+                                    <span class="range-fill" style="left: <?= $left ?>%; width: <?= $width ?>%"></span>
                                 </div>
                             </td>
                             <td class="num muted"><?= format_salary($row['lowest'], $row['highest']) ?></td>
@@ -103,7 +111,9 @@ include 'includes/header.php';
                 </tbody>
             </table>
         </div>
-        <p class="hint mt-md">Typical range: the average lowest and highest pay. Internship and freelance pay are monthly amounts.</p>
+        <p class="hint mt-md">
+            Typical range: the average lowest and highest pay. Internship and freelance pay are monthly amounts.
+        </p>
     <?php endif; ?>
 </div>
 

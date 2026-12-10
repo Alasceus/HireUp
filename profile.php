@@ -4,7 +4,13 @@ include_once 'includes/seeker_only.php';
 $errors = [];
 $action = $_POST['action'] ?? '';
 $degrees = ['SMA/SMK', 'D3', 'D4', 'S1', 'S2'];
-$experienceTypes = ['job' => 'Job', 'internship' => 'Internship', 'organization' => 'Organization', 'project' => 'Project', 'volunteer' => 'Volunteer'];
+$experienceTypes = [
+    'job' => 'Job',
+    'internship' => 'Internship',
+    'organization' => 'Organization',
+    'project' => 'Project',
+    'volunteer' => 'Volunteer',
+];
 $thisYear = (int) date('Y');
 
 // A date typed as YYYY-MM-DD that really exists (2026-02-30 does not)
@@ -15,7 +21,7 @@ function valid_date($date)
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // ---------- Basic info (UPDATE) ----------
+    // Basic info (update)
     if ($action === 'basic') {
         $headline = trim($_POST['headline'] ?? '');
         $city = trim($_POST['city'] ?? '');
@@ -36,7 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (empty($errors)) {
-            $query = mysqli_prepare($conn, 'UPDATE seeker_profiles SET headline = ?, city = ?, skills = ?, summary = ? WHERE user_id = ?');
+            $query = mysqli_prepare($conn, 'UPDATE seeker_profiles
+                SET headline = ?, city = ?, skills = ?, summary = ?
+                WHERE user_id = ?');
             mysqli_stmt_bind_param($query, 'ssssi', $headline, $city, $skills, $summary, $userId);
             mysqli_stmt_execute($query);
             header('Location: profile.php?msg=basic');
@@ -44,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // ---------- Education (CREATE / DELETE) ----------
+    // Education (add, delete)
     if ($action === 'add_education') {
         $school = trim($_POST['school'] ?? '');
         $degree = $_POST['degree'] ?? '';
@@ -75,8 +83,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($errors)) {
             $gpaValue = $gpa === '' ? null : $gpa;
             $endValue = $endYear === '' ? null : $endYear;
-            $query = mysqli_prepare($conn, 'INSERT INTO educations (user_id, school, degree, major, gpa, start_year, end_year) VALUES (?, ?, ?, ?, ?, ?, ?)');
-            mysqli_stmt_bind_param($query, 'isssdii', $userId, $school, $degree, $major, $gpaValue, $startYear, $endValue);
+            $query = mysqli_prepare($conn, 'INSERT INTO educations (user_id, school, degree, major, gpa, start_year, end_year)
+                VALUES (?, ?, ?, ?, ?, ?, ?)');
+            mysqli_stmt_bind_param($query, 'isssdii',
+                $userId, $school, $degree, $major, $gpaValue, $startYear, $endValue);
             mysqli_stmt_execute($query);
             header('Location: profile.php?msg=education#education');
             exit;
@@ -92,7 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // ---------- Experience (CREATE / DELETE) ----------
+    // Experience (add, delete)
     if ($action === 'add_experience') {
         $expTitle = trim($_POST['title'] ?? '');
         $organization = trim($_POST['organization'] ?? '');
@@ -122,8 +132,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($errors)) {
             $endValue = $endDate === '' ? null : $endDate;
-            $query = mysqli_prepare($conn, 'INSERT INTO experiences (user_id, title, organization, type, start_date, end_date, description) VALUES (?, ?, ?, ?, ?, ?, ?)');
-            mysqli_stmt_bind_param($query, 'issssss', $userId, $expTitle, $organization, $type, $startDate, $endValue, $description);
+            $query = mysqli_prepare($conn, 'INSERT INTO experiences
+                (user_id, title, organization, type, start_date, end_date, description)
+                VALUES (?, ?, ?, ?, ?, ?, ?)');
+            mysqli_stmt_bind_param($query, 'issssss',
+                $userId, $expTitle, $organization, $type, $startDate, $endValue, $description);
             mysqli_stmt_execute($query);
             header('Location: profile.php?msg=experience#experience');
             exit;
@@ -138,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // ---------- Certificates (upload / DELETE) ----------
+    // Certificates (upload, delete)
     if ($action === 'add_certificate') {
         $certTitle = trim($_POST['cert_title'] ?? '');
         $issuer = trim($_POST['issuer'] ?? '');
@@ -174,7 +187,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // New file name: who + when, so names never clash, e.g. cert_44_1765350000.pdf
             $fileName = 'cert_' . $userId . '_' . time() . '.' . $ext;
             if (move_uploaded_file($file['tmp_name'], 'uploads/certificates/' . $fileName)) {
-                $query = mysqli_prepare($conn, 'INSERT INTO certificates (user_id, title, issuer, issued_date, file_name) VALUES (?, ?, ?, ?, ?)');
+                $query = mysqli_prepare($conn, 'INSERT INTO certificates (user_id, title, issuer, issued_date, file_name)
+                    VALUES (?, ?, ?, ?, ?)');
                 mysqli_stmt_bind_param($query, 'issss', $userId, $certTitle, $issuer, $issuedDate, $fileName);
                 mysqli_stmt_execute($query);
                 header('Location: profile.php?msg=certificate#certificates');
@@ -204,7 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// ---------- READ: everything on the page ----------
+// Everything the page shows
 $query = mysqli_prepare($conn, 'SELECT headline, city, skills, summary FROM seeker_profiles WHERE user_id = ?');
 mysqli_stmt_bind_param($query, 'i', $userId);
 mysqli_stmt_execute($query);
@@ -259,7 +273,8 @@ include 'includes/header.php';
                 <div class="form-row">
                     <div class="<?= isset($errors['headline']) ? 'has-error' : '' ?>">
                         <label for="headline">Headline</label>
-                        <input type="text" id="headline" name="headline" value="<?= e($basic['headline'] ?? '') ?>" placeholder="Fresh graduate in Accounting">
+                        <input type="text" id="headline" name="headline" value="<?= e($basic['headline'] ?? '') ?>"
+                            placeholder="Fresh graduate in Accounting">
                         <?= field_error($errors, 'headline') ?>
                     </div>
                     <div class="<?= isset($errors['city']) ? 'has-error' : '' ?>">
@@ -270,7 +285,8 @@ include 'includes/header.php';
                 </div>
                 <div class="<?= isset($errors['skills']) ? 'has-error' : '' ?>">
                     <label for="skills">Skills</label>
-                    <input type="text" id="skills" name="skills" value="<?= e($basic['skills'] ?? '') ?>" placeholder="Excel, Bookkeeping, Public speaking">
+                    <input type="text" id="skills" name="skills" value="<?= e($basic['skills'] ?? '') ?>"
+                        placeholder="Excel, Bookkeeping, Public speaking">
                     <?= field_error($errors, 'skills') ?>
                 </div>
                 <div class="<?= isset($errors['summary']) ? 'has-error' : '' ?>">
@@ -289,7 +305,10 @@ include 'includes/header.php';
                 <div class="entry">
                     <div class="grow">
                         <strong><?= e($ed['degree']) ?> <?= e($ed['major']) ?></strong>
-                        <div class="muted small"><?= e($ed['school']) ?> · <?= $ed['start_year'] ?> - <?= $ed['end_year'] ?? 'now' ?><?= $ed['gpa'] ? ' · GPA ' . $ed['gpa'] : '' ?></div>
+                        <div class="muted small">
+                            <?= e($ed['school']) ?>, <?= $ed['start_year'] ?> to <?= $ed['end_year'] ?? 'now' ?>
+                            <?= $ed['gpa'] ? '(GPA ' . $ed['gpa'] . ')' : '' ?>
+                        </div>
                     </div>
                     <form method="POST" action="profile.php" data-confirm="Delete this education?">
                         <input type="hidden" name="action" value="delete_education">
@@ -321,7 +340,9 @@ include 'includes/header.php';
                             <select id="degree" name="degree">
                                 <option value="">Choose</option>
                                 <?php foreach ($degrees as $d): ?>
-                                    <option value="<?= $d ?>" <?= ($_POST['degree'] ?? '') === $d ? 'selected' : '' ?>><?= $d ?></option>
+                                    <option value="<?= $d ?>" <?= ($_POST['degree'] ?? '') === $d ? 'selected' : '' ?>>
+                                        <?= $d ?>
+                                    </option>
                                 <?php endforeach; ?>
                             </select>
                             <?= field_error($errors, 'degree') ?>
@@ -333,12 +354,14 @@ include 'includes/header.php';
                         </div>
                         <div class="<?= isset($errors['start_year']) ? 'has-error' : '' ?>">
                             <label for="start_year">Start year</label>
-                            <input type="text" id="start_year" name="start_year" value="<?= old('start_year') ?>" placeholder="2022">
+                            <input type="text" id="start_year" name="start_year" value="<?= old('start_year') ?>"
+                                placeholder="2022">
                             <?= field_error($errors, 'start_year') ?>
                         </div>
                         <div class="<?= isset($errors['end_year']) ? 'has-error' : '' ?>">
                             <label for="end_year">End year <span class="muted">(empty = now)</span></label>
-                            <input type="text" id="end_year" name="end_year" value="<?= old('end_year') ?>" placeholder="2026">
+                            <input type="text" id="end_year" name="end_year" value="<?= old('end_year') ?>"
+                                placeholder="2026">
                             <?= field_error($errors, 'end_year') ?>
                         </div>
                     </div>
@@ -354,9 +377,16 @@ include 'includes/header.php';
             <?php foreach ($experiences as $ex): ?>
                 <div class="entry">
                     <div class="grow">
-                        <strong><?= e($ex['title']) ?></strong> <span class="chip"><?= $experienceTypes[$ex['type']] ?></span>
-                        <div class="muted small"><?= e($ex['organization']) ?> · <?= date('M Y', strtotime($ex['start_date'])) ?> - <?= $ex['end_date'] ? date('M Y', strtotime($ex['end_date'])) : 'now' ?></div>
-                        <?php if ($ex['description']): ?><div class="small"><?= e($ex['description']) ?></div><?php endif; ?>
+                        <strong><?= e($ex['title']) ?></strong>
+                        <span class="chip"><?= $experienceTypes[$ex['type']] ?></span>
+                        <div class="muted small">
+                            <?= e($ex['organization']) ?>,
+                            <?= date('M Y', strtotime($ex['start_date'])) ?> to
+                            <?= $ex['end_date'] ? date('M Y', strtotime($ex['end_date'])) : 'now' ?>
+                        </div>
+                        <?php if ($ex['description']): ?>
+                            <div class="small"><?= e($ex['description']) ?></div>
+                        <?php endif; ?>
                     </div>
                     <form method="POST" action="profile.php" data-confirm="Delete this experience?">
                         <input type="hidden" name="action" value="delete_experience">
@@ -388,7 +418,9 @@ include 'includes/header.php';
                             <select id="type" name="type">
                                 <option value="">Choose</option>
                                 <?php foreach ($experienceTypes as $value => $label): ?>
-                                    <option value="<?= $value ?>" <?= ($_POST['type'] ?? '') === $value ? 'selected' : '' ?>><?= $label ?></option>
+                                    <option value="<?= $value ?>" <?= ($_POST['type'] ?? '') === $value ? 'selected' : '' ?>>
+                                        <?= $label ?>
+                                    </option>
                                 <?php endforeach; ?>
                             </select>
                             <?= field_error($errors, 'type') ?>
@@ -420,8 +452,10 @@ include 'includes/header.php';
             <?php foreach ($certificates as $cert): ?>
                 <div class="entry">
                     <div class="grow">
-                        <a href="uploads/certificates/<?= e($cert['file_name']) ?>" target="_blank"><strong><?= e($cert['title']) ?></strong></a>
-                        <div class="muted small"><?= e($cert['issuer']) ?> · <?= format_date($cert['issued_date']) ?></div>
+                        <a href="uploads/certificates/<?= e($cert['file_name']) ?>" target="_blank">
+                            <strong><?= e($cert['title']) ?></strong>
+                        </a>
+                        <div class="muted small"><?= e($cert['issuer']) ?>, <?= format_date($cert['issued_date']) ?></div>
                     </div>
                     <form method="POST" action="profile.php" data-confirm="Delete this certificate and its file?">
                         <input type="hidden" name="action" value="delete_certificate">

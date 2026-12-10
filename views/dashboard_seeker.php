@@ -2,7 +2,8 @@
 // Job seeker dashboard: my applications, jobs for me, saved jobs
 
 // Every application with its latest timeline entry
-$query = mysqli_prepare($conn, "SELECT a.application_id, a.status, a.applied_at, j.job_id, j.title, c.company_id, c.name AS company_name,
+$query = mysqli_prepare($conn, "SELECT a.application_id, a.status, a.applied_at,
+        j.job_id, j.title, c.company_id, c.name AS company_name,
         (SELECT MAX(l.changed_at) FROM application_logs l WHERE l.application_id = a.application_id) AS last_update
     FROM applications a
     JOIN jobs j ON j.job_id = a.job_id
@@ -26,8 +27,9 @@ $preference = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
 
 $forYou = [];
 if ($preference) {
-    $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city, j.salary_min, j.salary_max, j.is_fresh_grad,
-            j.is_disability_friendly, j.has_bpjs, j.created_at, c.company_id, c.name AS company_name, c.is_verified
+    $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city,
+            j.salary_min, j.salary_max, j.is_fresh_grad, j.is_disability_friendly, j.has_bpjs, j.created_at,
+            c.company_id, c.name AS company_name, c.is_verified
         FROM jobs j JOIN companies c ON c.company_id = j.company_id
         WHERE " . VISIBLE_JOB . "
           AND (? IS NULL OR j.category_id = ?)
@@ -44,8 +46,8 @@ if ($preference) {
 }
 $stats = response_stats($conn);
 
-$query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.salary_min, j.salary_max, j.deadline, c.company_id, c.name AS company_name,
-        (c.is_verified = 1 AND j.status = 'open' AND j.deadline >= CURDATE()) AS is_visible
+$query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.salary_min, j.salary_max, j.deadline, c.company_id,
+        c.name AS company_name, (c.is_verified = 1 AND j.status = 'open' AND j.deadline >= CURDATE()) AS is_visible
     FROM saved_jobs s JOIN jobs j ON j.job_id = s.job_id JOIN companies c ON c.company_id = j.company_id
     WHERE s.user_id = ? ORDER BY s.saved_at DESC LIMIT 5");
 mysqli_stmt_bind_param($query, 'i', $userId);
@@ -59,10 +61,22 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
     </div>
 
     <div class="grid-4">
-        <div class="stat"><div class="stat-value"><?= count($applications) ?></div><div class="stat-label">Applications sent</div></div>
-        <div class="stat"><div class="stat-value"><?= $counts['Submitted'] + $counts['Reviewed'] ?></div><div class="stat-label">Waiting or in review</div></div>
-        <div class="stat"><div class="stat-value"><?= $counts['Interview'] ?></div><div class="stat-label">Interviews</div></div>
-        <div class="stat"><div class="stat-value"><?= $counts['Accepted'] ?></div><div class="stat-label">Offers</div></div>
+        <div class="stat">
+            <div class="stat-value"><?= count($applications) ?></div>
+            <div class="stat-label">Applications sent</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value"><?= $counts['Submitted'] + $counts['Reviewed'] ?></div>
+            <div class="stat-label">Waiting or in review</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value"><?= $counts['Interview'] ?></div>
+            <div class="stat-label">Interviews</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value"><?= $counts['Accepted'] ?></div>
+            <div class="stat-label">Offers</div>
+        </div>
     </div>
 
     <section class="section">
@@ -124,7 +138,13 @@ $saved = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
                     <div class="grow">
                         <a href="job.php?id=<?= $s['job_id'] ?>"><?= e($s['title']) ?></a>
                         <div class="small muted"><?= e($s['company_name']) ?></div>
-                        <div class="small"><?php if ($s['is_visible']): ?><?= days_left($s['deadline']) ?><?php else: ?><span class="pending">No longer open</span><?php endif; ?></div>
+                        <div class="small">
+                            <?php if ($s['is_visible']): ?>
+                                <?= days_left($s['deadline']) ?>
+                            <?php else: ?>
+                                <span class="pending">No longer open</span>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </div>
             <?php endforeach; ?>

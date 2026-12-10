@@ -12,7 +12,8 @@ $facts = mysqli_fetch_assoc(mysqli_query($conn, "SELECT
         SUM(j.is_fresh_grad) AS fresh_jobs
     FROM jobs j JOIN companies c ON c.company_id = j.company_id
     WHERE " . VISIBLE_JOB));
-$verifiedCount = mysqli_fetch_assoc(mysqli_query($conn, 'SELECT COUNT(*) AS total FROM companies WHERE is_verified = 1'))['total'];
+$verifiedCount = mysqli_fetch_assoc(mysqli_query($conn, 'SELECT COUNT(*) AS total
+    FROM companies WHERE is_verified = 1'))['total'];
 $salaryShare = $facts['open_jobs'] ? round($facts['with_salary'] / $facts['open_jobs'] * 100) : 0;
 
 $latestJobs = mysqli_fetch_all(mysqli_query($conn, "SELECT $jobColumns
@@ -45,7 +46,10 @@ include 'includes/header.php';
     <div class="container hero-inner">
         <div>
             <h1>Jobs from <em>verified</em> companies, with the salary on every post.</h1>
-            <p class="hero-lead">HireUp helps fresh graduates and job seekers in Indonesia find decent work: no fake listings, no hidden pay, and you can see which employers actually reply.</p>
+            <p class="hero-lead">
+                HireUp helps fresh graduates and job seekers in Indonesia find decent work: no fake listings,
+                no hidden pay, and you can see which employers actually reply.
+            </p>
 
             <?php include 'views/search_bar.php'; ?>
         </div>
@@ -109,7 +113,7 @@ include 'includes/header.php';
                     <?= company_logo($company['company_id'], $company['name']) ?>
                     <div class="grow">
                         <a href="company.php?id=<?= $company['company_id'] ?>"><?= e($company['name']) ?></a>
-                        <div class="small muted"><?= e($company['industry']) ?> · <?= e($company['city']) ?></div>
+                        <div class="small muted"><?= e($company['industry']) ?>, <?= e($company['city']) ?></div>
                     </div>
                     <span class="response response-good"><?= $company['rate'] ?>%</span>
                 </div>
@@ -121,12 +125,24 @@ include 'includes/header.php';
     <section class="sdg-band">
         <div>
             <h2>Built for SDG 8</h2>
-            <p>Decent Work and Economic Growth. Youth unemployment in Indonesia is around 16 to 17 percent, and job scams target entry-level seekers most. HireUp is designed around those problems.</p>
+            <p>
+                Decent Work and Economic Growth. Youth unemployment in Indonesia is around 16 to 17 percent,
+                and job scams target entry-level seekers most. HireUp is designed around those problems.
+            </p>
         </div>
         <div class="sdg-targets">
-            <div><b>8.5 Equal pay and work for all:</b> mandatory salary ranges, disability-friendly tags with real accommodation notes.</div>
-            <div><b>8.6 Young people into work:</b> fresh-grad filters, internships, and a profile where organizations and projects count as experience.</div>
-            <div><b>8.8 Safe and secure work:</b> verified companies, BPJS shown on every job, and a report button reviewed by our admin.</div>
+            <div>
+                <b>8.5 Equal pay and work for all:</b>
+                mandatory salary ranges, disability-friendly tags with real accommodation notes.
+            </div>
+            <div>
+                <b>8.6 Young people into work:</b>
+                fresh-grad filters, internships, and a profile where organizations and projects count as experience.
+            </div>
+            <div>
+                <b>8.8 Safe and secure work:</b>
+                verified companies, BPJS shown on every job, and a report button reviewed by our admin.
+            </div>
         </div>
     </section>
     <?php endif; ?>

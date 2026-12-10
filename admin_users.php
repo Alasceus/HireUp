@@ -77,11 +77,17 @@ include 'includes/header.php';
                             <?= $roleLabels[$u['role']] ?>
                             <?php if ($u['owns_company']): ?><span class="chip chip-brand">Owner</span><?php endif; ?>
                         </td>
-                        <td class="small"><?= $u['company_name'] ? e($u['company_name']) : '<span class="muted">-</span>' ?></td>
+                        <td class="small"><?= $u['company_name'] ? e($u['company_name']) : '<span class="muted">None</span>' ?></td>
                         <td class="small"><?= format_date($u['created_at']) ?></td>
                         <td class="row-actions">
                             <?php if ($u['role'] !== 'admin' && !$u['owns_company']): ?>
-                                <form method="POST" action="admin_users.php" data-confirm="Delete <?= e($u['name']) ?>?<?= $u['applications'] ? ' Their ' . $u['applications'] . ' application(s) will be deleted too.' : '' ?>">
+                                <?php
+                                $confirm = 'Delete ' . $u['name'] . '?';
+                                if ($u['applications']) {
+                                    $confirm .= ' Their ' . $u['applications'] . ' application(s) will be deleted too.';
+                                }
+                                ?>
+                                <form method="POST" action="admin_users.php" data-confirm="<?= e($confirm) ?>">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="user_id" value="<?= $u['user_id'] ?>">
                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>

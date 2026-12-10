@@ -8,7 +8,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Every action below only touches jobs of this HR member's own company ("AND company_id = ?")
     // A job removed by an admin stays removed: HR can't reopen it.
     if ($action === 'close') {
-        $query = mysqli_prepare($conn, "UPDATE jobs SET status = 'closed' WHERE job_id = ? AND company_id = ? AND status = 'open'");
+        $query = mysqli_prepare($conn, "UPDATE jobs SET status = 'closed'
+            WHERE job_id = ? AND company_id = ? AND status = 'open'");
         mysqli_stmt_bind_param($query, 'ii', $jobId, $companyId);
         mysqli_stmt_execute($query);
         // affected rows = 0: not this company's job, or already in that state
@@ -17,7 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'reopen') {
-        $query = mysqli_prepare($conn, "UPDATE jobs SET status = 'open' WHERE job_id = ? AND company_id = ? AND status = 'closed'");
+        $query = mysqli_prepare($conn, "UPDATE jobs SET status = 'open'
+            WHERE job_id = ? AND company_id = ? AND status = 'closed'");
         mysqli_stmt_bind_param($query, 'ii', $jobId, $companyId);
         mysqli_stmt_execute($query);
         // affected rows = 0: not this company's job, or already in that state
@@ -44,7 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city, j.salary_min, j.salary_max, j.status, j.deadline, j.created_at,
+$query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city,
+        j.salary_min, j.salary_max, j.status, j.deadline, j.created_at,
         COUNT(a.application_id) AS applicants,
         SUM(a.status = 'Submitted') AS waiting
     FROM jobs j LEFT JOIN applications a ON a.job_id = j.job_id
@@ -111,14 +114,16 @@ include 'includes/header.php';
                         <tr>
                             <td>
                                 <a href="job.php?id=<?= $j['job_id'] ?>"><?= e($j['title']) ?></a>
-                                <div class="small muted"><?= e($j['job_type']) ?> · <?= e($j['work_mode']) ?> · <?= e($j['city']) ?></div>
+                                <div class="small muted"><?= e($j['job_type']) ?>, <?= e($j['work_mode']) ?>, <?= e($j['city']) ?></div>
                             </td>
                             <td class="small"><?= format_salary($j['salary_min'], $j['salary_max']) ?></td>
                             <td><span class="status <?= $class ?>"><?= $label ?></span></td>
                             <td><?= format_date($j['deadline']) ?></td>
                             <td class="num">
                                 <a href="applicants.php?job_id=<?= $j['job_id'] ?>"><?= $j['applicants'] ?></a>
-                                <?php if ($j['waiting'] > 0): ?><div class="small pending"><?= $j['waiting'] ?> waiting</div><?php endif; ?>
+                                <?php if ($j['waiting'] > 0): ?>
+                                    <div class="small pending"><?= $j['waiting'] ?> waiting</div>
+                                <?php endif; ?>
                             </td>
                             <td class="row-actions">
                                 <?php if ($j['status'] !== 'removed'): ?>

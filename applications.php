@@ -27,7 +27,8 @@ mysqli_stmt_execute($query);
 $applications = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
 
 // Every timeline entry of this seeker's applications, grouped by application
-$query = mysqli_prepare($conn, "SELECT l.application_id, l.status, l.note, l.changed_at, u.name AS changed_by_name, u.role AS changed_by_role
+$query = mysqli_prepare($conn, "SELECT l.application_id, l.status, l.note, l.changed_at, u.name AS changed_by_name,
+        u.role AS changed_by_role
     FROM application_logs l
     JOIN applications a ON a.application_id = l.application_id
     LEFT JOIN users u ON u.user_id = l.changed_by
@@ -65,7 +66,9 @@ include 'includes/header.php';
                     <?= company_logo($a['company_id'], $a['company_name']) ?>
                     <div class="grow">
                         <h3><a href="job.php?id=<?= $a['job_id'] ?>"><?= e($a['title']) ?></a></h3>
-                        <div class="muted small"><?= e($a['company_name']) ?> · <?= e($a['city']) ?> · applied <?= format_date($a['applied_at']) ?></div>
+                        <div class="muted small">
+                            <?= e($a['company_name']) ?>, <?= e($a['city']) ?>. Applied <?= format_date($a['applied_at']) ?>
+                        </div>
                     </div>
                     <span class="status status-<?= e($a['status']) ?>"><?= e($a['status']) ?></span>
                 </div>
@@ -74,7 +77,10 @@ include 'includes/header.php';
                     <?php foreach ($timeline[$a['application_id']] ?? [] as $log): ?>
                         <li>
                             <span class="status status-<?= e($log['status']) ?>"><?= e($log['status']) ?></span>
-                            <span class="small muted"><?= date('d M Y, H:i', strtotime($log['changed_at'])) ?><?= $log['changed_by_role'] === 'hr' ? ' · ' . e($log['changed_by_name']) : '' ?></span>
+                            <span class="small muted">
+                                <?= date('d M Y, H:i', strtotime($log['changed_at'])) ?>
+                                <?= $log['changed_by_role'] === 'hr' ? 'by ' . e($log['changed_by_name']) : '' ?>
+                            </span>
                             <?php if ($log['note']): ?><div class="small"><?= e($log['note']) ?></div><?php endif; ?>
                         </li>
                     <?php endforeach; ?>

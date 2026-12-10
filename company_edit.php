@@ -38,7 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($errors)) {
             $websiteValue = $website === '' ? null : $website;
-            $query = mysqli_prepare($conn, 'UPDATE companies SET name = ?, industry = ?, city = ?, website = ?, about = ? WHERE company_id = ?');
+            $query = mysqli_prepare($conn, 'UPDATE companies SET name = ?, industry = ?, city = ?, website = ?, about = ?
+                WHERE company_id = ?');
             mysqli_stmt_bind_param($query, 'sssssi', $companyName, $industry, $city, $websiteValue, $about, $companyId);
             mysqli_stmt_execute($query);
             header('Location: company_edit.php?msg=saved');
@@ -96,7 +97,11 @@ include 'includes/header.php';
         <div>
             <h1><?= e($company['name']) ?></h1>
             <div class="job-company">
-                <?php if ($company['is_verified']): ?><span class="verified">Verified company</span><?php else: ?><span class="pending">Waiting for admin verification</span><?php endif; ?>
+                <?php if ($company['is_verified']): ?>
+                    <span class="verified">Verified company</span>
+                <?php else: ?>
+                    <span class="pending">Waiting for admin verification</span>
+                <?php endif; ?>
                 <a href="company.php?id=<?= $company['company_id'] ?>">View public page</a>
             </div>
         </div>
@@ -145,7 +150,9 @@ include 'includes/header.php';
                     <div class="entry">
                         <div class="grow">
                             <strong><?= e($m['name']) ?></strong>
-                            <?php if ($m['user_id'] == $company['owner_id']): ?><span class="chip chip-brand">Owner</span><?php endif; ?>
+                            <?php if ($m['user_id'] == $company['owner_id']): ?>
+                                <span class="chip chip-brand">Owner</span>
+                            <?php endif; ?>
                             <div class="muted small"><?= e($m['email']) ?></div>
                         </div>
                         <?php if ($isOwner && $m['user_id'] != $userId): ?>
@@ -163,7 +170,8 @@ include 'includes/header.php';
                 <section class="card">
                     <h3 class="card-title">Join code</h3>
                     <p class="salary-big code"><?= e($company['join_code']) ?></p>
-                    <form method="POST" action="company_edit.php" data-confirm="Create a new code? The current one will stop working.">
+                    <form method="POST" action="company_edit.php"
+                        data-confirm="Create a new code? The current one will stop working.">
                         <input type="hidden" name="action" value="new_code">
                         <button type="submit" class="btn btn-ghost btn-sm">New code</button>
                     </form>

@@ -46,7 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_stmt_execute($query);
         }
 
-        $query = mysqli_prepare($conn, 'INSERT INTO application_logs (application_id, status, note, changed_by) VALUES (?, ?, ?, ?)');
+        $query = mysqli_prepare($conn, 'INSERT INTO application_logs (application_id, status, note, changed_by)
+            VALUES (?, ?, ?, ?)');
         mysqli_stmt_bind_param($query, 'issi', $app['application_id'], $newStatus, $note, $userId);
         mysqli_stmt_execute($query);
 
@@ -89,8 +90,7 @@ include 'includes/header.php';
         <a href="applicants.php?job_id=<?= $app['job_id'] ?>" class="small">Back to applicants for <?= e($app['job_title']) ?></a>
         <h1><?= e($app['name']) ?></h1>
         <div class="job-company">
-            <span><?= e($app['headline']) ?></span>
-            <span class="muted">· <?= e($app['city']) ?></span>
+            <span><?= e($app['headline']) ?>, <?= e($app['city']) ?></span>
             <span class="status status-<?= e($app['status']) ?>"><?= e($app['status']) ?></span>
         </div>
     </div>
@@ -123,8 +123,14 @@ include 'includes/header.php';
                     <div class="entry">
                         <div class="grow">
                             <strong><?= e($ex['title']) ?></strong> <span class="chip"><?= e(ucfirst($ex['type'])) ?></span>
-                            <div class="muted small"><?= e($ex['organization']) ?> · <?= date('M Y', strtotime($ex['start_date'])) ?> - <?= $ex['end_date'] ? date('M Y', strtotime($ex['end_date'])) : 'now' ?></div>
-                            <?php if ($ex['description']): ?><div class="small"><?= e($ex['description']) ?></div><?php endif; ?>
+                            <div class="muted small">
+                                <?= e($ex['organization']) ?>,
+                                <?= date('M Y', strtotime($ex['start_date'])) ?> to
+                                <?= $ex['end_date'] ? date('M Y', strtotime($ex['end_date'])) : 'now' ?>
+                            </div>
+                            <?php if ($ex['description']): ?>
+                                <div class="small"><?= e($ex['description']) ?></div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -137,7 +143,10 @@ include 'includes/header.php';
                     <div class="entry">
                         <div class="grow">
                             <strong><?= e($ed['degree']) ?> <?= e($ed['major']) ?></strong>
-                            <div class="muted small"><?= e($ed['school']) ?> · <?= $ed['start_year'] ?> - <?= $ed['end_year'] ?? 'now' ?><?= $ed['gpa'] ? ' · GPA ' . $ed['gpa'] : '' ?></div>
+                            <div class="muted small">
+                                <?= e($ed['school']) ?>, <?= $ed['start_year'] ?> to <?= $ed['end_year'] ?? 'now' ?>
+                                <?= $ed['gpa'] ? '(GPA ' . $ed['gpa'] . ')' : '' ?>
+                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -149,8 +158,10 @@ include 'includes/header.php';
                 <?php foreach ($certificates as $cert): ?>
                     <div class="entry">
                         <div class="grow">
-                            <a href="uploads/certificates/<?= e($cert['file_name']) ?>" target="_blank"><strong><?= e($cert['title']) ?></strong></a>
-                            <div class="muted small"><?= e($cert['issuer']) ?> · <?= format_date($cert['issued_date']) ?></div>
+                            <a href="uploads/certificates/<?= e($cert['file_name']) ?>" target="_blank">
+                                <strong><?= e($cert['title']) ?></strong>
+                            </a>
+                            <div class="muted small"><?= e($cert['issuer']) ?>, <?= format_date($cert['issued_date']) ?></div>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -166,14 +177,17 @@ include 'includes/header.php';
                         <select id="status" name="status">
                             <option value="">Choose</option>
                             <?php foreach ($nextStatuses as $s): ?>
-                                <option value="<?= $s ?>" <?= ($_POST['status'] ?? '') === $s ? 'selected' : '' ?>><?= $s ?></option>
+                                <option value="<?= $s ?>" <?= ($_POST['status'] ?? '') === $s ? 'selected' : '' ?>>
+                                    <?= $s ?>
+                                </option>
                             <?php endforeach; ?>
                         </select>
                         <?= field_error($errors, 'status') ?>
                     </div>
                     <div class="<?= isset($errors['note']) ? 'has-error' : '' ?>">
                         <label for="note">Note to the applicant <span class="muted">(optional)</span></label>
-                        <textarea id="note" name="note" placeholder="Interview on Monday 10:00, online."><?= old('note') ?></textarea>
+                        <textarea id="note" name="note"
+                            placeholder="Interview on Monday 10:00, online."><?= old('note') ?></textarea>
                         <?= field_error($errors, 'note') ?>
                     </div>
                     <button type="submit" class="btn btn-primary btn-block">Update</button>
@@ -192,7 +206,10 @@ include 'includes/header.php';
                     <?php foreach ($timeline as $log): ?>
                         <li>
                             <span class="status status-<?= e($log['status']) ?>"><?= e($log['status']) ?></span>
-                            <span class="small muted"><?= date('d M Y, H:i', strtotime($log['changed_at'])) ?><?= $log['changed_by_role'] === 'hr' ? ' · ' . e($log['changed_by_name']) : '' ?></span>
+                            <span class="small muted">
+                                <?= date('d M Y, H:i', strtotime($log['changed_at'])) ?>
+                                <?= $log['changed_by_role'] === 'hr' ? 'by ' . e($log['changed_by_name']) : '' ?>
+                            </span>
                             <?php if ($log['note']): ?><div class="small"><?= e($log['note']) ?></div><?php endif; ?>
                         </li>
                     <?php endforeach; ?>

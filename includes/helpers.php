@@ -36,7 +36,7 @@ function format_rupiah($amount)
 
 function format_salary($min, $max)
 {
-    return format_rupiah($min) . ' - ' . number_format($max, 0, ',', '.');
+    return format_rupiah($min) . ' to ' . number_format($max, 0, ',', '.');
 }
 
 function format_date($date)
@@ -105,7 +105,7 @@ function response_label($stat)
     }
     $text = 'Replies to ' . $stat['rate'] . '%';
     if ($stat['avg_days'] !== null) {
-        $text .= ' · ~' . max(1, round($stat['avg_days'])) . ' day(s)';
+        $text .= ', about ' . max(1, round($stat['avg_days'])) . ' day(s)';
     }
     return ['level' => $level, 'text' => $text];
 }

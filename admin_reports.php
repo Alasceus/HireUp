@@ -7,7 +7,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Dismiss: the report was checked and the job is fine
     if ($action === 'dismiss') {
-        $query = mysqli_prepare($conn, "UPDATE job_reports SET status = 'dismissed', handled_by = ?, handled_at = NOW() WHERE report_id = ? AND status = 'open'");
+        $query = mysqli_prepare($conn, "UPDATE job_reports SET status = 'dismissed', handled_by = ?, handled_at = NOW()
+            WHERE report_id = ? AND status = 'open'");
         mysqli_stmt_bind_param($query, 'ii', $userId, $reportId);
         mysqli_stmt_execute($query);
         header('Location: admin_reports.php?msg=dismissed');
@@ -26,7 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             mysqli_stmt_bind_param($query, 'i', $report['job_id']);
             mysqli_stmt_execute($query);
 
-            $query = mysqli_prepare($conn, "UPDATE job_reports SET status = 'actioned', handled_by = ?, handled_at = NOW() WHERE job_id = ? AND status = 'open'");
+            $query = mysqli_prepare($conn, "UPDATE job_reports SET status = 'actioned', handled_by = ?, handled_at = NOW()
+                WHERE job_id = ? AND status = 'open'");
             mysqli_stmt_bind_param($query, 'ii', $userId, $report['job_id']);
             mysqli_stmt_execute($query);
         }
@@ -80,9 +82,11 @@ include 'includes/header.php';
                     <div class="grow">
                         <h3><a href="job.php?id=<?= $r['job_id'] ?>"><?= e($r['title']) ?></a></h3>
                         <div class="muted small">
-                            <a href="company.php?id=<?= $r['company_id'] ?>"><?= e($r['company_name']) ?></a>
-                            · reported by <?= e($r['reporter_name']) ?>, <?= time_ago($r['created_at']) ?>
-                            <?php if ($r['job_status'] === 'removed'): ?> · <span class="pending">job removed</span><?php endif; ?>
+                            <a href="company.php?id=<?= $r['company_id'] ?>"><?= e($r['company_name']) ?></a>,
+                            reported by <?= e($r['reporter_name']) ?> <?= time_ago($r['created_at']) ?>
+                            <?php if ($r['job_status'] === 'removed'): ?>
+                                <span class="pending">(job removed)</span>
+                            <?php endif; ?>
                         </div>
                     </div>
                     <span class="status status-Rejected"><?= e($r['reason']) ?></span>
@@ -96,7 +100,8 @@ include 'includes/header.php';
                             <input type="hidden" name="report_id" value="<?= $r['report_id'] ?>">
                             <button type="submit" class="btn btn-ghost btn-sm">Dismiss</button>
                         </form>
-                        <form method="POST" action="admin_reports.php" data-confirm="Take this job down? It disappears from HireUp and the company can't reopen it.">
+                        <form method="POST" action="admin_reports.php"
+                            data-confirm="Take this job down? It disappears from HireUp and the company can't reopen it.">
                             <input type="hidden" name="action" value="take_down">
                             <input type="hidden" name="report_id" value="<?= $r['report_id'] ?>">
                             <button type="submit" class="btn btn-danger btn-sm">Take job down</button>

@@ -121,7 +121,8 @@ include 'includes/header.php';
                     </div>
                     <div class="<?= isset($errors['phone']) ? 'has-error' : '' ?>">
                         <label for="phone">Phone number</label>
-                        <input type="tel" id="phone" name="phone" value="<?= old('phone') ?>" placeholder="08xxxxxxxxxx" autocomplete="tel">
+                        <input type="tel" id="phone" name="phone" value="<?= old('phone') ?>"
+                            placeholder="08xxxxxxxxxx" autocomplete="tel">
                         <?= field_error($errors, 'phone') ?>
                     </div>
                 </div>
@@ -130,7 +131,11 @@ include 'includes/header.php';
                     <div class="<?= isset($errors['password']) ? 'has-error' : '' ?>">
                         <label for="password">Password</label>
                         <input type="password" id="password" name="password" autocomplete="new-password">
-                        <?= field_error($errors, 'password') ?: '<p class="hint">At least 8 characters, letters and numbers.</p>' ?>
+                        <?php if (isset($errors['password'])): ?>
+                            <?= field_error($errors, 'password') ?>
+                        <?php else: ?>
+                            <p class="hint">At least 8 characters, letters and numbers.</p>
+                        <?php endif; ?>
                     </div>
                     <div class="<?= isset($errors['confirm']) ? 'has-error' : '' ?>">
                         <label for="confirm">Confirm password</label>

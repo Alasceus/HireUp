@@ -22,8 +22,9 @@ if ($company) {
     $stat = $stats[$company['company_id']] ?? null;
     $resp = response_label($stat);
 
-    $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city, j.salary_min, j.salary_max, j.is_fresh_grad,
-            j.is_disability_friendly, j.has_bpjs, j.created_at, c.company_id, c.name AS company_name, c.is_verified
+    $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city,
+            j.salary_min, j.salary_max, j.is_fresh_grad, j.is_disability_friendly, j.has_bpjs, j.created_at,
+            c.company_id, c.name AS company_name, c.is_verified
         FROM jobs j JOIN companies c ON c.company_id = j.company_id
         WHERE " . VISIBLE_JOB . " AND c.company_id = ? ORDER BY j.created_at DESC");
     mysqli_stmt_bind_param($query, 'i', $id);
@@ -64,10 +65,16 @@ include 'includes/header.php';
         <div>
             <h1><?= e($company['name']) ?></h1>
             <div class="job-company">
-                <?php if ($company['is_verified']): ?><span class="verified">Verified company</span><?php else: ?><span class="pending">Not verified yet</span><?php endif; ?>
-                <span><?= e($company['industry']) ?> · <?= e($company['city']) ?></span>
+                <?php if ($company['is_verified']): ?>
+                    <span class="verified">Verified company</span>
+                <?php else: ?>
+                    <span class="pending">Not verified yet</span>
+                <?php endif; ?>
+                <span><?= e($company['industry']) ?>, <?= e($company['city']) ?></span>
                 <?php if ($company['website']): ?>
-                    <a href="<?= e($company['website']) ?>" rel="nofollow noopener" target="_blank"><?= e(preg_replace('#^https?://#', '', $company['website'])) ?></a>
+                    <a href="<?= e($company['website']) ?>" rel="nofollow noopener" target="_blank">
+                        <?= e(preg_replace('#^https?://#', '', $company['website'])) ?>
+                    </a>
                 <?php endif; ?>
             </div>
         </div>
@@ -103,10 +110,21 @@ include 'includes/header.php';
                     <p class="muted small">Not enough applications yet.</p>
                 <?php else: ?>
                     <div class="salary-big"><?= $stat['rate'] ?>%</div>
-                    <div class="meter <?= $resp['level'] === 'good' ? '' : $resp['level'] ?>"><span style="width: <?= $stat['rate'] ?>%"></span></div>
+                    <div class="meter <?= $resp['level'] === 'good' ? '' : $resp['level'] ?>">
+                        <span style="width: <?= $stat['rate'] ?>%"></span>
+                    </div>
                     <p class="small muted">of applicants answered within 14 days.</p>
                     <dl class="key-facts">
-                        <div><dt>Usual reply time</dt><dd><?= $stat['avg_days'] !== null ? '~' . max(1, round($stat['avg_days'])) . ' day(s)' : 'No replies yet' ?></dd></div>
+                        <div>
+                            <dt>Usual reply time</dt>
+                            <dd>
+                                <?php if ($stat['avg_days'] !== null): ?>
+                                    About <?= max(1, round($stat['avg_days'])) ?> day(s)
+                                <?php else: ?>
+                                    No replies yet
+                                <?php endif; ?>
+                            </dd>
+                        </div>
                         <div><dt>Applications counted</dt><dd><?= $stat['counted'] ?></dd></div>
                     </dl>
                 <?php endif; ?>
@@ -115,7 +133,10 @@ include 'includes/header.php';
             <div class="card">
                 <h3 class="card-title">Hiring at a glance</h3>
                 <dl class="key-facts">
-                    <div><dt>HR team</dt><dd><?= $company['team_size'] ?> member<?= $company['team_size'] == 1 ? '' : 's' ?></dd></div>
+                    <div>
+                        <dt>HR team</dt>
+                        <dd><?= $company['team_size'] ?> member<?= $company['team_size'] == 1 ? '' : 's' ?></dd>
+                    </div>
                     <div><dt>On HireUp since</dt><dd><?= date('M Y', strtotime($company['created_at'])) ?></dd></div>
                     <div><dt>Interviews given</dt><dd><?= $outcomes['Interview'] + $outcomes['Accepted'] ?></dd></div>
                     <div><dt>People hired</dt><dd><?= $outcomes['Accepted'] ?></dd></div>

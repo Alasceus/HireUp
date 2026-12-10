@@ -17,7 +17,12 @@ $perPage = 10;
 $categories = mysqli_fetch_all(mysqli_query($conn, 'SELECT category_id, name FROM categories ORDER BY name'), MYSQLI_ASSOC);
 $cities = mysqli_fetch_all(mysqli_query($conn, "SELECT DISTINCT j.city FROM jobs j JOIN companies c ON c.company_id = j.company_id
     WHERE " . VISIBLE_JOB . " ORDER BY j.city"), MYSQLI_ASSOC);
-$salaryOptions = [3000000 => 'Rp 3 million+', 5000000 => 'Rp 5 million+', 8000000 => 'Rp 8 million+', 10000000 => 'Rp 10 million+'];
+$salaryOptions = [
+    3000000 => 'Rp 3 million+',
+    5000000 => 'Rp 5 million+',
+    8000000 => 'Rp 8 million+',
+    10000000 => 'Rp 10 million+',
+];
 
 // One fixed WHERE for every search. "(? = '' OR ...)" means: an empty filter matches every job.
 $where = VISIBLE_JOB . "
@@ -32,7 +37,8 @@ $where = VISIBLE_JOB . "
 $like = '%' . $q . '%';
 
 // How many jobs match (for "63 jobs found" and the page links)
-$query = mysqli_prepare($conn, "SELECT COUNT(*) AS total FROM jobs j JOIN companies c ON c.company_id = j.company_id WHERE $where");
+$query = mysqli_prepare($conn, "SELECT COUNT(*) AS total
+    FROM jobs j JOIN companies c ON c.company_id = j.company_id WHERE $where");
 mysqli_stmt_bind_param($query, 'sssssssssssssii', $q, $like, $like, $category, $category, $city, $city,
     $type, $type, $mode, $mode, $salary, $salary, $fresh, $disability);
 mysqli_stmt_execute($query);
@@ -43,8 +49,9 @@ $offset = ($page - 1) * $perPage;
 
 // One page of results; the sort is picked from two fixed options, never typed into the SQL
 $orderBy = $sort === 'salary' ? 'j.salary_max DESC' : 'j.created_at DESC';
-$query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city, j.salary_min, j.salary_max, j.is_fresh_grad,
-        j.is_disability_friendly, j.has_bpjs, j.created_at, c.company_id, c.name AS company_name, c.is_verified
+$query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city,
+        j.salary_min, j.salary_max, j.is_fresh_grad, j.is_disability_friendly, j.has_bpjs, j.created_at,
+        c.company_id, c.name AS company_name, c.is_verified
     FROM jobs j JOIN companies c ON c.company_id = j.company_id
     WHERE $where ORDER BY $orderBy LIMIT ? OFFSET ?");
 mysqli_stmt_bind_param($query, 'sssssssssssssiiii', $q, $like, $like, $category, $category, $city, $city,
@@ -71,17 +78,22 @@ include 'includes/header.php';
 
     <form class="filters" method="GET" action="jobs.php">
         <div class="filters-main">
-            <input type="search" name="q" value="<?= e($q) ?>" placeholder="Job title, skill or company" aria-label="Keyword">
+            <input type="search" name="q" value="<?= e($q) ?>"
+                placeholder="Job title, skill or company" aria-label="Keyword">
             <select name="category" aria-label="Category">
                 <option value="">All categories</option>
                 <?php foreach ($categories as $c): ?>
-                    <option value="<?= $c['category_id'] ?>" <?= $category == $c['category_id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
+                    <option value="<?= $c['category_id'] ?>" <?= $category == $c['category_id'] ? 'selected' : '' ?>>
+                        <?= e($c['name']) ?>
+                    </option>
                 <?php endforeach; ?>
             </select>
             <select name="city" aria-label="City">
                 <option value="">All cities</option>
                 <?php foreach ($cities as $c): ?>
-                    <option value="<?= e($c['city']) ?>" <?= $city === $c['city'] ? 'selected' : '' ?>><?= e($c['city']) ?></option>
+                    <option value="<?= e($c['city']) ?>" <?= $city === $c['city'] ? 'selected' : '' ?>>
+                        <?= e($c['city']) ?>
+                    </option>
                 <?php endforeach; ?>
             </select>
             <select name="salary" aria-label="Minimum salary">
@@ -104,8 +116,14 @@ include 'includes/header.php';
                     <option value="<?= $m ?>" <?= $mode === $m ? 'selected' : '' ?>><?= $m ?></option>
                 <?php endforeach; ?>
             </select>
-            <label class="check"><input type="checkbox" name="fresh" value="1" <?= $fresh ? 'checked' : '' ?>> Fresh-grad friendly</label>
-            <label class="check"><input type="checkbox" name="disability" value="1" <?= $disability ? 'checked' : '' ?>> Disability friendly</label>
+            <label class="check">
+                <input type="checkbox" name="fresh" value="1" <?= $fresh ? 'checked' : '' ?>>
+                Fresh-grad friendly
+            </label>
+            <label class="check">
+                <input type="checkbox" name="disability" value="1" <?= $disability ? 'checked' : '' ?>>
+                Disability friendly
+            </label>
             <div class="filters-actions">
                 <a href="jobs.php" class="btn btn-ghost">Clear</a>
                 <button type="submit" class="btn btn-primary">Apply filters</button>
@@ -115,12 +133,14 @@ include 'includes/header.php';
 
     <div class="result-bar">
         <span><strong><?= $total ?></strong> job<?= $total == 1 ? '' : 's' ?> found</span>
-        <span>
-            Sort:
+        <span class="sort-links">
+            Sort by
             <?php if ($sort !== 'salary'): ?>
-                <strong>Newest</strong> · <a href="<?= e(jobs_url(['sort' => 'salary', 'page' => 1])) ?>">Highest salary</a>
+                <strong>Newest</strong>
+                <a href="<?= e(jobs_url(['sort' => 'salary', 'page' => 1])) ?>">Highest salary</a>
             <?php else: ?>
-                <a href="<?= e(jobs_url(['sort' => 'newest', 'page' => 1])) ?>">Newest</a> · <strong>Highest salary</strong>
+                <a href="<?= e(jobs_url(['sort' => 'newest', 'page' => 1])) ?>">Newest</a>
+                <strong>Highest salary</strong>
             <?php endif; ?>
         </span>
     </div>

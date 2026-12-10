@@ -3,7 +3,8 @@ include_once 'includes/session.php';
 
 $jobId = $_GET['id'] ?? 0;
 
-$query = mysqli_prepare($conn, "SELECT j.*, c.name AS company_name, c.is_verified, cat.name AS category_name, u.name AS posted_by_name,
+$query = mysqli_prepare($conn, "SELECT j.*, c.name AS company_name, c.is_verified,
+        cat.name AS category_name, u.name AS posted_by_name,
         (c.is_verified = 1 AND j.status = 'open' AND j.deadline >= CURDATE()) AS is_visible
     FROM jobs j
     JOIN companies c ON c.company_id = j.company_id
@@ -37,7 +38,7 @@ if ($job && $role === 'seeker') {
     $isSaved = mysqli_fetch_assoc(mysqli_stmt_get_result($query)) !== null;
 }
 
-// ---------- Seeker actions: apply, save, unsave, report (POST) ----------
+// Seeker actions: apply, save, unsave, report (POST)
 $errors = [];
 $reasons = ['Asks for money', 'Fake company', 'Discriminatory requirement', 'Misleading salary', 'Other'];
 
@@ -58,7 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $role === 'seeker' && $job && $job[
             $newApp = mysqli_insert_id($conn);
 
             // First line of the application's timeline
-            $query = mysqli_prepare($conn, "INSERT INTO application_logs (application_id, status, note, changed_by) VALUES (?, 'Submitted', 'Application sent.', ?)");
+            $query = mysqli_prepare($conn, "INSERT INTO application_logs (application_id, status, note, changed_by)
+                VALUES (?, 'Submitted', 'Application sent.', ?)");
             mysqli_stmt_bind_param($query, 'ii', $newApp, $userId);
             mysqli_stmt_execute($query);
 
@@ -120,9 +122,12 @@ if ($job) {
     $requirements = explode("\n", $job['requirements']);
 
     // Similar open jobs: same category, not this job
-    $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.salary_min, j.salary_max, j.city, c.company_id, c.name AS company_name
+    $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.salary_min, j.salary_max, j.city,
+            c.company_id, c.name AS company_name
         FROM jobs j JOIN companies c ON c.company_id = j.company_id
-        WHERE " . VISIBLE_JOB . " AND j.category_id = ? AND j.job_id <> ? ORDER BY j.created_at DESC LIMIT 3");
+        WHERE " . VISIBLE_JOB . " AND j.category_id = ? AND j.job_id <> ?
+        ORDER BY j.created_at DESC
+        LIMIT 3");
     mysqli_stmt_bind_param($query, 'ii', $job['category_id'], $jobId);
     mysqli_stmt_execute($query);
     $similar = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);
@@ -161,16 +166,26 @@ include 'includes/header.php';
             <h1><?= e($job['title']) ?></h1>
             <div class="job-company">
                 <a href="company.php?id=<?= $job['company_id'] ?>"><?= e($job['company_name']) ?></a>
-                <?php if ($job['is_verified']): ?><span class="verified">Verified company</span><?php else: ?><span class="pending">Not verified yet</span><?php endif; ?>
-                <span class="muted">· <?= e($job['category_name']) ?></span>
+                <?php if ($job['is_verified']): ?>
+                    <span class="verified">Verified company</span>
+                <?php else: ?>
+                    <span class="pending">Not verified yet</span>
+                <?php endif; ?>
             </div>
             <div class="chips">
+                <span class="chip"><?= e($job['category_name']) ?></span>
                 <span class="chip"><?= e($job['job_type']) ?></span>
                 <span class="chip"><?= e($job['work_mode']) ?></span>
                 <span class="chip"><?= e($job['city']) ?></span>
-                <?php if ($job['is_fresh_grad']): ?><span class="chip chip-brand">Fresh-grad friendly</span><?php endif; ?>
-                <?php if ($job['is_disability_friendly']): ?><span class="chip chip-info">Disability friendly</span><?php endif; ?>
-                <?php if ($job['has_bpjs']): ?><span class="chip chip-good">BPJS</span><?php endif; ?>
+                <?php if ($job['is_fresh_grad']): ?>
+                    <span class="chip chip-brand">Fresh-grad friendly</span>
+                <?php endif; ?>
+                <?php if ($job['is_disability_friendly']): ?>
+                    <span class="chip chip-info">Disability friendly</span>
+                <?php endif; ?>
+                <?php if ($job['has_bpjs']): ?>
+                    <span class="chip chip-good">BPJS</span>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -179,10 +194,28 @@ include 'includes/header.php';
         <div class="stack">
             <div class="card">
                 <dl class="key-facts">
-                    <div><dt>Salary (monthly)</dt><dd class="salary-big"><?= format_salary($job['salary_min'], $job['salary_max']) ?></dd></div>
-                    <div><dt>Deadline</dt><dd><?= format_date($job['deadline']) ?> <span class="muted small">(<?= days_left($job['deadline']) ?>)</span></dd></div>
-                    <div><dt>BPJS coverage</dt><dd><?= $job['has_bpjs'] ? 'Yes, BPJS Kesehatan and Ketenagakerjaan' : 'Not included' ?></dd></div>
-                    <div><dt>Posted</dt><dd><?= time_ago($job['created_at']) ?><?= $job['posted_by_name'] ? ' by ' . e($job['posted_by_name']) : '' ?></dd></div>
+                    <div>
+                        <dt>Salary (monthly)</dt>
+                        <dd class="salary-big"><?= format_salary($job['salary_min'], $job['salary_max']) ?></dd>
+                    </div>
+                    <div>
+                        <dt>Deadline</dt>
+                        <dd>
+                            <?= format_date($job['deadline']) ?>
+                            <span class="muted small">(<?= days_left($job['deadline']) ?>)</span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>BPJS coverage</dt>
+                        <dd><?= $job['has_bpjs'] ? 'Yes, BPJS Kesehatan and Ketenagakerjaan' : 'Not included' ?></dd>
+                    </div>
+                    <div>
+                        <dt>Posted</dt>
+                        <dd>
+                            <?= time_ago($job['created_at']) ?>
+                            <?= $job['posted_by_name'] ? 'by ' . e($job['posted_by_name']) : '' ?>
+                        </dd>
+                    </div>
                 </dl>
             </div>
 
@@ -210,14 +243,17 @@ include 'includes/header.php';
                             <select id="reason" name="reason">
                                 <option value="">Choose a reason</option>
                                 <?php foreach ($reasons as $r): ?>
-                                    <option value="<?= $r ?>" <?= ($_POST['reason'] ?? '') === $r ? 'selected' : '' ?>><?= $r ?></option>
+                                    <option value="<?= $r ?>" <?= ($_POST['reason'] ?? '') === $r ? 'selected' : '' ?>>
+                                        <?= $r ?>
+                                    </option>
                                 <?php endforeach; ?>
                             </select>
                             <?= field_error($errors, 'reason') ?>
                         </div>
                         <div class="<?= isset($errors['details']) ? 'has-error' : '' ?>">
                             <label for="details">What happened?</label>
-                            <textarea id="details" name="details" placeholder="For example: the recruiter asked me to pay for training before the interview."><?= old('details') ?></textarea>
+                            <textarea id="details" name="details"
+                                placeholder="For example: the recruiter asked me to pay for training before the interview."><?= old('details') ?></textarea>
                             <?= field_error($errors, 'details') ?>
                         </div>
                         <div><button type="submit" class="btn btn-danger">Send report</button></div>
@@ -236,7 +272,9 @@ include 'includes/header.php';
                 <?php elseif ($role === 'seeker' && $application): ?>
                     <h3 class="card-title">You applied</h3>
                     <p class="small muted">Applied on <?= format_date($application['applied_at']) ?></p>
-                    <p><span class="status status-<?= e($application['status']) ?>"><?= e($application['status']) ?></span></p>
+                    <p>
+                        <span class="status status-<?= e($application['status']) ?>"><?= e($application['status']) ?></span>
+                    </p>
                     <a href="dashboard.php" class="btn btn-ghost btn-block">Go to my dashboard</a>
 
                 <?php elseif ($role === 'seeker' && $job['is_visible']): ?>
@@ -244,8 +282,11 @@ include 'includes/header.php';
                     <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="form">
                         <input type="hidden" name="action" value="apply">
                         <div class="<?= isset($errors['cover_note']) ? 'has-error' : '' ?>">
-                            <label for="cover_note">Short note to the company <span class="muted">(optional)</span></label>
-                            <textarea id="cover_note" name="cover_note" placeholder="Why you fit this role, in a few sentences."><?= old('cover_note') ?></textarea>
+                            <label for="cover_note">
+                                Short note to the company <span class="muted">(optional)</span>
+                            </label>
+                            <textarea id="cover_note" name="cover_note"
+                                placeholder="Why you fit this role, in a few sentences."><?= old('cover_note') ?></textarea>
                             <?= field_error($errors, 'cover_note') ?>
                         </div>
                         <p class="hint hint-tight">The company sees your HireUp profile and certificates.</p>
@@ -257,7 +298,9 @@ include 'includes/header.php';
                 <?php if ($role === 'seeker' && $job['is_visible']): ?>
                     <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="mt-sm">
                         <input type="hidden" name="action" value="<?= $isSaved ? 'unsave' : 'save' ?>">
-                        <button type="submit" class="btn btn-ghost btn-block"><?= $isSaved ? 'Saved (remove)' : 'Save for later' ?></button>
+                        <button type="submit" class="btn btn-ghost btn-block">
+                            <?= $isSaved ? 'Saved (remove)' : 'Save for later' ?>
+                        </button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -269,13 +312,20 @@ include 'includes/header.php';
                     <p class="muted small">Not enough applications yet.</p>
                 <?php else: ?>
                     <div class="salary-big"><?= $stat['rate'] ?>%</div>
-                    <div class="meter <?= $resp['level'] === 'good' ? '' : $resp['level'] ?>"><span style="width: <?= $stat['rate'] ?>%"></span></div>
+                    <div class="meter <?= $resp['level'] === 'good' ? '' : $resp['level'] ?>">
+                        <span style="width: <?= $stat['rate'] ?>%"></span>
+                    </div>
                     <p class="small muted">
-                        of applicants got an answer within 14 days<?php if ($stat['avg_days'] !== null): ?>, usually after about <?= max(1, round($stat['avg_days'])) ?> day(s)<?php endif; ?>.
+                        of applicants got an answer within 14 days.
+                        <?php if ($stat['avg_days'] !== null): ?>
+                            It usually takes about <?= max(1, round($stat['avg_days'])) ?> day(s).
+                        <?php endif; ?>
                         Based on <?= $stat['counted'] ?> applications.
                     </p>
                 <?php endif; ?>
-                <a href="company.php?id=<?= $job['company_id'] ?>" class="small">About <?= e($job['company_name']) ?></a>
+                <a href="company.php?id=<?= $job['company_id'] ?>" class="small">
+                    About <?= e($job['company_name']) ?>
+                </a>
             </div>
 
             <?php if ($similar): ?>
@@ -286,7 +336,7 @@ include 'includes/header.php';
                             <?= company_logo($s['company_id'], $s['company_name']) ?>
                             <div class="grow">
                                 <a href="job.php?id=<?= $s['job_id'] ?>"><?= e($s['title']) ?></a>
-                                <div class="small muted"><?= e($s['company_name']) ?> · <?= e($s['city']) ?></div>
+                                <div class="small muted"><?= e($s['company_name']) ?>, <?= e($s['city']) ?></div>
                                 <div class="small"><?= format_salary($s['salary_min'], $s['salary_max']) ?></div>
                             </div>
                         </div>

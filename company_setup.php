@@ -39,7 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $code = strtoupper(substr(md5(uniqid()), 0, 8));
 
             $websiteValue = $website === '' ? null : $website;
-            $query = mysqli_prepare($conn, 'INSERT INTO companies (owner_id, name, industry, city, website, about, join_code) VALUES (?, ?, ?, ?, ?, ?, ?)');
+            $query = mysqli_prepare($conn, 'INSERT INTO companies (owner_id, name, industry, city, website, about, join_code)
+                VALUES (?, ?, ?, ?, ?, ?, ?)');
             mysqli_stmt_bind_param($query, 'issssss', $userId, $companyName, $industry, $city, $websiteValue, $about, $code);
             mysqli_stmt_execute($query);
             $newCompany = mysqli_insert_id($conn);
@@ -97,13 +98,15 @@ include 'includes/header.php';
 
                 <div class="<?= isset($errors['company_name']) ? 'has-error' : '' ?>">
                     <label for="company_name">Company name</label>
-                    <input type="text" id="company_name" name="company_name" value="<?= old('company_name') ?>" placeholder="PT Contoh Maju">
+                    <input type="text" id="company_name" name="company_name" value="<?= old('company_name') ?>"
+                        placeholder="PT Contoh Maju">
                     <?= field_error($errors, 'company_name') ?>
                 </div>
                 <div class="form-row">
                     <div class="<?= isset($errors['industry']) ? 'has-error' : '' ?>">
                         <label for="industry">Industry</label>
-                        <input type="text" id="industry" name="industry" value="<?= old('industry') ?>" placeholder="Retail">
+                        <input type="text" id="industry" name="industry" value="<?= old('industry') ?>"
+                            placeholder="Retail">
                         <?= field_error($errors, 'industry') ?>
                     </div>
                     <div class="<?= isset($errors['city']) ? 'has-error' : '' ?>">
@@ -135,7 +138,8 @@ include 'includes/header.php';
 
                 <div class="<?= isset($errors['join_code']) ? 'has-error' : '' ?>">
                     <label for="join_code">Join code</label>
-                    <input type="text" id="join_code" name="join_code" value="<?= $action === 'join' ? old('join_code') : '' ?>" placeholder="e.g. SND7K2QX" maxlength="8">
+                    <input type="text" id="join_code" name="join_code" value="<?= $action === 'join' ? old('join_code') : '' ?>"
+                        placeholder="e.g. SND7K2QX" maxlength="8">
                     <?= field_error($errors, 'join_code') ?>
                 </div>
                 <button type="submit" class="btn btn-ghost">Join company</button>
