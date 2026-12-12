@@ -126,8 +126,8 @@ include 'includes/header.php';
         <div>
             <h2>Built for SDG 8</h2>
             <p>
-                Decent Work and Economic Growth. Youth unemployment in Indonesia is around 16 to 17 percent,
-                and job scams target entry-level seekers most. HireUp is designed around those problems.
+                Decent Work and Economic Growth. Graduates in Indonesia wait about 20 months on average for their
+                first job, and job scams target entry-level seekers most. HireUp is designed around those problems.
             </p>
         </div>
         <div class="sdg-targets">
