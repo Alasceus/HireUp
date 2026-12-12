@@ -26,6 +26,7 @@ if ($job && !$job['is_visible']) {
 // What this seeker already did with this job
 $application = null;
 $isSaved = false;
+$isReported = false;
 if ($job && $role === 'seeker') {
     $query = mysqli_prepare($conn, 'SELECT status, applied_at FROM applications WHERE job_id = ? AND user_id = ?');
     mysqli_stmt_bind_param($query, 'ii', $jobId, $userId);
@@ -36,6 +37,11 @@ if ($job && $role === 'seeker') {
     mysqli_stmt_bind_param($query, 'ii', $jobId, $userId);
     mysqli_stmt_execute($query);
     $isSaved = mysqli_fetch_assoc(mysqli_stmt_get_result($query)) !== null;
+
+    $query = mysqli_prepare($conn, 'SELECT report_id FROM job_reports WHERE job_id = ? AND user_id = ?');
+    mysqli_stmt_bind_param($query, 'ii', $jobId, $userId);
+    mysqli_stmt_execute($query);
+    $isReported = mysqli_fetch_assoc(mysqli_stmt_get_result($query)) !== null;
 }
 
 // Seeker actions: apply, save, unsave, report (POST)
@@ -85,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $role === 'seeker' && $job && $job[
         exit;
     }
 
-    if ($action === 'report') {
+    if ($action === 'report' && !$isReported) {
         $reason = $_POST['reason'] ?? '';
         $details = trim($_POST['details'] ?? '');
 
@@ -233,7 +239,9 @@ include 'includes/header.php';
                 <?php endif; ?>
             </div>
 
-            <?php if ($role === 'seeker' && $job['is_visible']): ?>
+            <?php if ($isReported): ?>
+                <p class="muted small">You reported this job.</p>
+            <?php elseif ($role === 'seeker' && $job['is_visible']): ?>
                 <details class="card" <?= isset($errors['reason']) || isset($errors['details']) ? 'open' : '' ?>>
                     <summary><strong>Report this job</strong></summary>
                     <form method="POST" action="job.php?id=<?= $job['job_id'] ?>" class="form mt-md">

@@ -90,7 +90,7 @@ include 'includes/header.php';
         <a href="applicants.php?job_id=<?= $app['job_id'] ?>" class="small">Back to applicants for <?= e($app['job_title']) ?></a>
         <h1><?= e($app['name']) ?></h1>
         <div class="job-company">
-            <span><?= e($app['headline']) ?>, <?= e($app['city']) ?></span>
+            <span><?= $app['headline'] ? e($app['headline'] . ', ' . $app['city']) : 'Profile not filled in yet' ?></span>
             <span class="status status-<?= e($app['status']) ?>"><?= e($app['status']) ?></span>
         </div>
     </div>

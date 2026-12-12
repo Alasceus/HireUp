@@ -27,15 +27,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Delete only jobs nobody applied to; otherwise applicants would lose their application history
+    // Delete only jobs without applicants or reports: applicants keep their history, the admin keeps the reports
     if ($action === 'delete') {
-        $query = mysqli_prepare($conn, 'SELECT COUNT(*) AS total FROM applications WHERE job_id = ?');
-        mysqli_stmt_bind_param($query, 'i', $jobId);
+        $query = mysqli_prepare($conn, 'SELECT (SELECT COUNT(*) FROM applications WHERE job_id = ?)
+            + (SELECT COUNT(*) FROM job_reports WHERE job_id = ?) AS total');
+        mysqli_stmt_bind_param($query, 'ii', $jobId, $jobId);
         mysqli_stmt_execute($query);
-        $applicants = mysqli_fetch_assoc(mysqli_stmt_get_result($query))['total'];
+        $linked = mysqli_fetch_assoc(mysqli_stmt_get_result($query))['total'];
 
-        if ($applicants > 0) {
-            header('Location: manage_jobs.php?msg=has_applicants');
+        if ($linked > 0) {
+            header('Location: manage_jobs.php?msg=not_deletable');
             exit;
         }
         $query = mysqli_prepare($conn, 'DELETE FROM jobs WHERE job_id = ? AND company_id = ?');
@@ -49,7 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mode, j.city,
         j.salary_min, j.salary_max, j.status, j.deadline, j.created_at,
         COUNT(a.application_id) AS applicants,
-        SUM(a.status = 'Submitted') AS waiting
+        SUM(a.status = 'Submitted') AS waiting,
+        (SELECT COUNT(*) FROM job_reports r WHERE r.job_id = j.job_id) AS reports
     FROM jobs j LEFT JOIN applications a ON a.job_id = j.job_id
     WHERE j.company_id = ?
     GROUP BY j.job_id
@@ -66,7 +68,7 @@ $messages = [
     'deleted' => 'Job deleted.',
 ];
 $success = $messages[$_GET['msg'] ?? ''] ?? '';
-$error = ($_GET['msg'] ?? '') === 'has_applicants' ? 'This job has applicants, so it can only be closed, not deleted.' : '';
+$error = ($_GET['msg'] ?? '') === 'not_deletable' ? 'This job has applicants or a report, so it can only be closed, not deleted.' : '';
 
 $title = 'Jobs';
 include 'includes/header.php';
@@ -142,7 +144,7 @@ include 'includes/header.php';
                                         <button type="submit" class="btn btn-ghost btn-sm">Reopen</button>
                                     </form>
                                 <?php endif; ?>
-                                <?php if ($j['applicants'] == 0): ?>
+                                <?php if ($j['applicants'] == 0 && $j['reports'] == 0): ?>
                                     <form method="POST" action="manage_jobs.php" data-confirm="Delete this job?">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="job_id" value="<?= $j['job_id'] ?>">

@@ -24,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['email'] = 'Email is required.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors['email'] = 'Enter a valid email address, like name@example.com.';
+    } elseif (strlen($email) > 100) {
+        $errors['email'] = 'Use an email address of at most 100 characters.';
     } else {
         $query = mysqli_prepare($conn, 'SELECT user_id FROM users WHERE email = ?');
         mysqli_stmt_bind_param($query, 's', $email);

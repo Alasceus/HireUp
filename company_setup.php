@@ -27,8 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($city === '' || strlen($city) > 60) {
             $errors['city'] = 'City is required (max 60 characters).';
         }
-        if ($website !== '' && !filter_var($website, FILTER_VALIDATE_URL)) {
+        if ($website !== '' && (!preg_match('#^https?://#i', $website) || !filter_var($website, FILTER_VALIDATE_URL))) {
             $errors['website'] = 'Enter a full address, like https://company.co.id, or leave it empty.';
+        } elseif (strlen($website) > 150) {
+            $errors['website'] = 'Use a website address of at most 150 characters.';
         }
         if (strlen($about) < 30) {
             $errors['about'] = 'Tell applicants about the company in at least 30 characters.';

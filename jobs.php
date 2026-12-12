@@ -26,7 +26,7 @@ $salaryOptions = [
 
 // One fixed WHERE for every search. "(? = '' OR ...)" means: an empty filter matches every job.
 $where = VISIBLE_JOB . "
-    AND (? = '' OR j.title LIKE ? OR c.name LIKE ?)
+    AND (? = '' OR j.title LIKE ? OR c.name LIKE ? OR j.requirements LIKE ?)
     AND (? = '' OR j.category_id = ?)
     AND (? = '' OR j.city = ?)
     AND (? = '' OR j.job_type = ?)
@@ -39,7 +39,7 @@ $like = '%' . $q . '%';
 // How many jobs match (for "63 jobs found" and the page links)
 $query = mysqli_prepare($conn, "SELECT COUNT(*) AS total
     FROM jobs j JOIN companies c ON c.company_id = j.company_id WHERE $where");
-mysqli_stmt_bind_param($query, 'sssssssssssssii', $q, $like, $like, $category, $category, $city, $city,
+mysqli_stmt_bind_param($query, 'ssssssssssssssii', $q, $like, $like, $like, $category, $category, $city, $city,
     $type, $type, $mode, $mode, $salary, $salary, $fresh, $disability);
 mysqli_stmt_execute($query);
 $total = mysqli_fetch_assoc(mysqli_stmt_get_result($query))['total'];
@@ -54,7 +54,7 @@ $query = mysqli_prepare($conn, "SELECT j.job_id, j.title, j.job_type, j.work_mod
         c.company_id, c.name AS company_name, c.is_verified
     FROM jobs j JOIN companies c ON c.company_id = j.company_id
     WHERE $where ORDER BY $orderBy LIMIT ? OFFSET ?");
-mysqli_stmt_bind_param($query, 'sssssssssssssiiii', $q, $like, $like, $category, $category, $city, $city,
+mysqli_stmt_bind_param($query, 'ssssssssssssssiiii', $q, $like, $like, $like, $category, $category, $city, $city,
     $type, $type, $mode, $mode, $salary, $salary, $fresh, $disability, $perPage, $offset);
 mysqli_stmt_execute($query);
 $jobs = mysqli_fetch_all(mysqli_stmt_get_result($query), MYSQLI_ASSOC);

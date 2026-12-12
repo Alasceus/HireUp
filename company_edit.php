@@ -29,8 +29,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($city === '' || strlen($city) > 60) {
             $errors['city'] = 'City is required (max 60 characters).';
         }
-        if ($website !== '' && !filter_var($website, FILTER_VALIDATE_URL)) {
+        if ($website !== '' && (!preg_match('#^https?://#i', $website) || !filter_var($website, FILTER_VALIDATE_URL))) {
             $errors['website'] = 'Enter a full address, like https://company.co.id, or leave it empty.';
+        } elseif (strlen($website) > 150) {
+            $errors['website'] = 'Use a website address of at most 150 characters.';
         }
         if (strlen($about) < 30) {
             $errors['about'] = 'Write at least 30 characters about the company.';
@@ -38,9 +40,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($errors)) {
             $websiteValue = $website === '' ? null : $website;
-            $query = mysqli_prepare($conn, 'UPDATE companies SET name = ?, industry = ?, city = ?, website = ?, about = ?
+            // The admin verified the old name, so a new name has to be verified again
+            $verified = $companyName === $company['name'] ? $company['is_verified'] : 0;
+            $query = mysqli_prepare($conn, 'UPDATE companies
+                SET name = ?, industry = ?, city = ?, website = ?, about = ?, is_verified = ?
                 WHERE company_id = ?');
-            mysqli_stmt_bind_param($query, 'sssssi', $companyName, $industry, $city, $websiteValue, $about, $companyId);
+            mysqli_stmt_bind_param($query, 'sssssii',
+                $companyName, $industry, $city, $websiteValue, $about, $verified, $companyId);
             mysqli_stmt_execute($query);
             header('Location: company_edit.php?msg=saved');
             exit;
@@ -116,6 +122,9 @@ include 'includes/header.php';
                     <label for="company_name">Company name</label>
                     <input type="text" id="company_name" name="company_name" value="<?= e($form['company_name']) ?>">
                     <?= field_error($errors, 'company_name') ?>
+                    <?php if ($company['is_verified']): ?>
+                        <p class="hint">A new name needs to be verified again. Your jobs are hidden until then.</p>
+                    <?php endif; ?>
                 </div>
                 <div class="form-row">
                     <div class="<?= isset($errors['industry']) ? 'has-error' : '' ?>">

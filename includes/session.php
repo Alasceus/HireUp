@@ -24,6 +24,20 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember'])) {
     }
 }
 
+// Check the account again on every page: an admin may have deleted it, or the owner removed this HR member
+if (isset($_SESSION['user_id'])) {
+    $query = mysqli_prepare($conn, 'SELECT company_id FROM users WHERE user_id = ?');
+    mysqli_stmt_bind_param($query, 'i', $_SESSION['user_id']);
+    mysqli_stmt_execute($query);
+    $user = mysqli_fetch_assoc(mysqli_stmt_get_result($query));
+
+    if ($user) {
+        $_SESSION['company_id'] = $user['company_id'];
+    } else {
+        $_SESSION = [];
+    }
+}
+
 $userId = $_SESSION['user_id'] ?? null;
 $name = $_SESSION['name'] ?? '';
 $role = $_SESSION['role'] ?? 'guest';

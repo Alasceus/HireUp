@@ -57,6 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (!ctype_digit($salaryMax) || $salaryMax < $salaryMin) {
         $errors['salary_max'] = 'Enter the highest monthly salary; it can\'t be lower than the lowest.';
+    } elseif ($salaryMax > 1000000000) {
+        $errors['salary_max'] = 'The highest monthly salary can\'t be more than 1000000000.';
     }
     if ($deadline === '' || date('Y-m-d', strtotime($deadline)) !== $deadline) {
         $errors['deadline'] = 'Enter a valid deadline.';
