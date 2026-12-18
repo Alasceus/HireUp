@@ -1,3 +1,7 @@
 *.pdf binary
 *.png binary
 *.jpg binary
+
+# Left out of the Download ZIP: only needed by git itself
+.gitattributes export-ignore
+.gitignore export-ignore
